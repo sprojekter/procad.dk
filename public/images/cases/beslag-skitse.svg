@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#746345" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#705a43" d="M0 0 12 3.5 0 7Z"/></marker>
+    <filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="12" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    
+  </defs>
+  <rect width="800" height="600" fill="#eee7d7"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="rotate(-6 400 300)" fill="none" stroke="#534739" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" filter="url(#pencil)">
+    <path opacity=".36" stroke-width="1.7" d="M210 130 440 48 M225 85v292 M211 315l258 130 M345 266l275 123 M278 86l310 328 M409 488l185-102"/>
+    <path d="M224 136 372 77l13 6 1 173 189 98v14l-146 78-205-106Z" fill="#f3eddf"/>
+    <path d="m225 135 12 7 148-59M237 142l1 184 148-70m-148 70 191 105 145-76M429 431v15"/>
+    <path d="M224 137l13 5 1 184 191 105v15L224 340Z" fill="url(#hatch)" stroke-width="1.5"/>
+    <ellipse cx="311" cy="205" rx="26" ry="33" transform="rotate(27 311 205)"/>
+    <ellipse cx="460" cy="326" rx="18" ry="10"/><ellipse cx="394" cy="359" rx="18" ry="10"/>
+    <path d="M309 122v158m-57-51 108-44m10 185 115-56" stroke-dasharray="14 5 3 5" stroke-width="1.7"/>
+    <g stroke="#705a43" stroke-width="1.8">
+      <path d="M213 137h-50m50 202h-50"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M177 137v202"/>
+      <text transform="translate(166 236) rotate(-90)" stroke="none" text-anchor="middle" fill="#574332" font-family="Georgia,serif" font-style="italic" font-size="24">80</text>
+    </g>
+    <g stroke="#705a43" stroke-width="1.8">
+      <path d="M222 345l-26 50m228 59-24 47"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M202 383 407 489"/>
+      <text transform="translate(287 465) rotate(27)" stroke="none" text-anchor="middle" fill="#574332" font-family="Georgia,serif" font-style="italic" font-size="24">120</text>
+    </g>
+    <g stroke="#705a43" stroke-width="1.8">
+      <path d="M435 450l25 46m119-125 26 45"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M452 481 598 403"/>
+      <text transform="translate(538 472) rotate(-28)" stroke="none" text-anchor="middle" fill="#574332" font-family="Georgia,serif" font-style="italic" font-size="24">90</text>
+    </g>
+    <path d="M295 199 277 104 185 82" stroke-width="1.6"/>
+    <text x="202" y="71" font-size="24" font-style="italic" font-family="serif" stroke="none" fill="#665542">Ø25</text>
+  </g>
+</svg>

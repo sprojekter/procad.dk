@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#637889" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#e76616" d="M0 0 12 3.5 0 7Z"/></marker>
+    
+    <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#b8c5ce"/><stop offset="1" stop-color="#e5ebf1"/></linearGradient>
+    <linearGradient id="base" x2="1" y2="1"><stop stop-color="#f5f8fc"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <linearGradient id="edge" x2="1" y2="1"><stop stop-color="#778895"/><stop offset="1" stop-color="#98a6af"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#eff3f6"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="rotate(0 400 300)" fill="none" stroke="#263848" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+    <path d="M245 154 380 87l13 7v192l182 89v13L440 456l-195-95Z" fill="url(#edge)"/>
+    <path d="M258 161 393 94v192l-135 67Z" fill="url(#wall)"/>
+    <path d="M258 353l135-67 182 89-135 68Z" fill="url(#base)"/>
+    <path d="M245 154l13 7M440 443v13"/>
+    <path d="M319 207l13-6 153 130-13 7Z" fill="url(#base)" transform="translate(0 53)"/>
+    <path d="M319 260v63l153 68Z" fill="url(#wall)"/>
+    <ellipse cx="295" cy="208" rx="12" ry="16" transform="rotate(26 295 208)" fill="#fff"/>
+    <ellipse cx="357" cy="177" rx="12" ry="16" transform="rotate(26 357 177)" fill="#fff"/>
+    <ellipse cx="406" cy="389" rx="18" ry="9" fill="#edf3fb"/><ellipse cx="493" cy="347" rx="18" ry="9" fill="#edf3fb"/>
+    <g stroke="#8895a4" stroke-width="1.5" stroke-dasharray="14 5 4 5"><path d="m275 218 101-51m-81 17v50m62-80v50M381 401l146-71"/></g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="m348 310-158-39m194-72 141-58m-22 263 70 76"/>
+      <circle cx="170" cy="266" r="21" fill="white"/><circle cx="545" cy="133" r="21" fill="white"/><circle cx="587" cy="496" r="21" fill="white"/>
+    </g>
+    <g font-family="monospace" font-size="24" fill="#273949" text-anchor="middle" stroke="none"><text x="170" y="274">2</text><text x="545" y="141">1</text><text x="587" y="504">1</text></g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="M242 370l-25 46m218 49-22 44"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M224 403 419 498"/>
+      <text transform="translate(314 477) rotate(26)" stroke="none" text-anchor="middle" fill="#304358" font-family="monospace" font-style="normal" font-size="24">B</text>
+    </g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="M237 154h-38M237 361h-38"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M211 154V361"/>
+      <text transform="translate(203 207) rotate(-90)" stroke="none" text-anchor="middle" fill="#304358" font-family="monospace" font-style="normal" font-size="24">H</text>
+    </g>
+  </g>
+</svg>

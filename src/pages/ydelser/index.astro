@@ -1,11 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import Media from '../../components/Media.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
 import CTASection from '../../components/CTASection.astro';
 
-const services = (await getCollection('ydelser')).sort((a, b) => a.data.order - b.data.order);
 ---
 <BaseLayout
   title="Ydelser – CAD-tegninger, DXF, 3D og dokumentation | ProCAD"
@@ -13,48 +11,15 @@ const services = (await getCollection('ydelser')).sort((a, b) => a.data.order - 
 >
   <PageHeader
     crumbs={[{ label: 'Ydelser', href: '/ydelser/' }]}
-    title="Ydelser til metalbearbejdning"
-    lead="Jeg hjælper værksteder, produktionsvirksomheder, ingeniørfirmaer og iværksættere med det tegnearbejde, der skal til, før metallet kan skæres, bukkes, svejses eller fræses."
+    title="CAD-ydelser til metalbearbejdning"
+    lead="Skal du bruge en tegning til værkstedet, en fil til maskinen eller en komplet tegningspakke? Se, hvad du får med hver ydelse."
   />
 
   <section class="section section--tight">
     <div class="wrap">
-      <ol class="svc-list">
-        {services.map((s) => (
-          <li class="svc">
-            <div class="svc__media">
-              <Media src={s.data.image.src} alt={s.data.image.alt} spec={s.data.image.spec} ratio="16 / 10" sizes="(min-width: 56rem) 45vw, 100vw" />
-            </div>
-            <div class="svc__body">
-              <p class="kicker svc__kicker">{s.data.problem}</p>
-              <h2 class="svc__title"><a href={`/ydelser/${s.id}/`}>{s.data.title}</a></h2>
-              <p>{s.data.intro}</p>
-              <ul class="svc__deliv">
-                {s.data.deliverables.slice(0, 3).map((d) => <li>{d}</li>)}
-              </ul>
-              <a href={`/ydelser/${s.id}/`} class="btn btn-secondary btn-sm">Se {s.data.navTitle}</a>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <ServiceGrid />
     </div>
   </section>
 
   <CTASection heading="Ved du ikke, hvilken ydelse du skal bruge?" text="Send det, du har, og fortæl hvad det skal bruges til. Så finder jeg ud af resten og giver dig en fast pris." />
 </BaseLayout>
-
-<style>
-  .svc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
-  @media (min-width: 56rem) { .svc-list { grid-template-columns: 1fr 1fr; } }
-  .svc { display: grid; gap: 1rem; padding: 6px; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-xl); box-shadow: var(--shadow-sm); align-content: start; }
-  .svc :global(.media) { border-radius: 22px; }
-  .svc__body { display: grid; gap: .75rem; justify-items: start; padding: .5rem 1.25rem 1.25rem; }
-  .svc__title { font-size: var(--fs-xl); letter-spacing: -0.025em; }
-  .svc__title a { text-decoration: none; }
-  .svc__title a:hover { opacity: .8; }
-  .svc__kicker { margin: 0; }
-  .svc__body > p:not(.kicker) { color: var(--c-muted); font-size: var(--fs-sm); }
-  .svc__deliv { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; font-size: var(--fs-sm); }
-  .svc__deliv li { padding-left: 1.25rem; position: relative; }
-  .svc__deliv li::before { content: ""; position: absolute; left: .1rem; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-muted); }
-</style>

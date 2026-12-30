@@ -9,7 +9,7 @@ Bygget med **Astro 5 + Tailwind CSS 4** som et statisk site. Indhold (ydelser og
 
 ## Kom i gang
 
-Kræver [Node.js 20+](https://nodejs.org) (LTS anbefales).
+Brug [Node.js](https://nodejs.org) 22.22.1 eller nyere. Det lokale build er testet med Node 24.
 
 ```bash
 npm install        # installér afhængigheder (første gang)
@@ -79,22 +79,20 @@ Kopiér en fil i `src/content/ydelser/`, giv den et nyt filnavn (uden æøå, fx
 ## Billeder
 
 - Læg originaler (JPG/PNG) i `public/images/...` og kør `npm run images`.
-- Komponenten `Media` viser automatisk AVIF → WebP → JPG og lazy-loader billeder.
-- Uden billede vises en pladsholder med specifikation. Se `docs/04-billeder-og-video.md` for formater og AI-prompts.
+- Angiv stien til WebP-filen i indholdet. `Media` finder lokale `-400`- og `-800`-varianter og indlæser som udgangspunkt billedet, når man nærmer sig det på siden. De tre eksempler bruger lokale SVG-tegninger.
+- Hvis en fil mangler, vises en illustration. Se `docs/04-billeder-og-video.md` for formater og AI-prompts.
 
 ## Tilbudsformularen
 
-Formularen bruges tre steder:
-- som ark, der glider op fra knappen "Send fil" i bunden på mobil eller "Få et tilbud" i headeren på computer;
-- indlejret på `/kontakt/`;
-- indlejret øverst på hver ydelsesside.
+På `/kontakt/` og de enkelte ydelsessider fører genvejene til sidens egen formular. Andre steder åbner de en dialog. Uden JavaScript fører links til kontakt, og begge trin vises sammen.
 
-Den har to trin: **1. Hvad skal laves** (ydelse, beskrivelse **eller** fil **eller** link, tidsplan) og **2. Hvem er du** (navn, e-mail, evt. telefon). Der er ingen samtykke-afkrydsning; der står i stedet en linje om behandling af oplysninger, da behandlingen sker for at besvare henvendelsen.
+1. **Opgaven** kan beskrives med en fil, en tekst eller et link. Ydelse og tidsplan er valgfri. Browseren gemmer en kladde af de fire opgavefelter lokalt. Kontaktfelter og filer indgår ikke i kladden.
+2. **Dine oplysninger** viser en opsummering. Navn og e-mail er obligatoriske. Telefonnummer er påkrævet, hvis man vælger at blive ringet op.
 
 - **På Simply (standard ved deploy):** `PUBLIC_FORM_ENDPOINT=/api/tilbud.php` sættes automatisk af workflowet. PHP-maileren tager op til 15 MB og 15 filer, har honeypot og tidstjek mod spam og kræver `api/config.php` (se Deploy).
 - **Andre steder (Pages/Vercel/Netlify):** FormSubmit – sender midlertidigt til `sinanp2020@hotmail.com` (se `src/data/site.ts`; skift til kundens mail før lancering). Første gang sendes en aktiveringsmail, som skal klikkes. Grænsen er 10 MB.
 
-Ved succes sendes brugeren til `/tak/`, og `generate_lead` lægges i `dataLayer`.
+Ved bekræftet afsendelse med JavaScript ryddes kladden, og `generate_lead` lægges i `dataLayer`. Ved filupload gennem FormSubmit sker det ved retur til `/tak/`. Test med egne testfiler, når modtageren er konfigureret.
 
 ## Lyst og mørkt tema
 
@@ -102,8 +100,8 @@ Sitet følger brugerens systemindstilling (lyst/mørkt) og har en temaknap i hea
 
 ## 3D-model og fotos
 
-- Forsidens 3D-model (`src/components/Model3D.astro` + `src/scripts/bracket3d.ts`, three.js) indlæses kun på computer (≥1024 px), efter siden er færdig, og kun med WebGL. På mobil, med datasparetilstand eller "reducer bevægelse" vises stregtegningen.
-- Ydelsesbillederne er midlertidige fotos fra Unsplash (gratis licens) – se `src/data/photos.ts`. De hentes ved build (`npm run photos`) og ligger lokalt på serveren, så der kaldes ikke eksterne servere før samtykke. Erstat dem med egne billeder ved at ændre `image.src` i `src/content/ydelser/*.md`.
+- Først vises et lokalt billede af stålbeslaget. Efter sideindlæsning hentes den interaktive model på mobil og computer med WebGL 2, medmindre datasparetilstand er aktiv. Reduceret bevægelse giver direkte skift mellem visninger. Se `src/components/Model3D.astro` og `src/scripts/bracket3d.ts`.
+- De midlertidige fotos til ydelser og Om ProCAD ligger i `public/images/`. Kilderne findes i `src/data/photos.ts`. Kommandoen `npm run photos` henter kun manglende størrelser. Erstat dem gerne med egne fotos, og tilpas alt-tekster og stier.
 
 ## Deploy – Simply.com webhotel (automatisk fra GitHub)
 
@@ -147,7 +145,7 @@ Sådan virker det: Når kunden har godkendt, kører du **Actions → "Deploy til
 
 ## Google Tag Manager, GA4 og Consent Mode v2
 
-- Sæt `PUBLIC_GTM_ID`. Indtil brugeren har givet samtykke, indlæses GTM **ikke** ("basic" Consent Mode – den sikre løsning i Danmark).
+- Banneret åbner automatisk ved manglende eller udløbet samtykke, når `PUBLIC_GTM_ID` er sat. Ellers er statistik og markedsføring slået fra, og indstillingerne er stadig tilgængelige fra sidefoden.
 - Standardsamtykke sættes til `denied` for alle fire Consent Mode v2-signaler, og opdateres når brugeren vælger.
 - Konvertering: opret i GTM en trigger på Custom Event `generate_lead` og brug den til GA4-hændelsen `generate_lead` og Google Ads-konverteringen.
 - Brugeren kan altid ændre valget via "Cookie-indstillinger" i footeren.
@@ -155,5 +153,7 @@ Sådan virker det: Når kunden har godkendt, kører du **Actions → "Deploy til
 Se `docs/05-seo-og-marketing.md` for trin-for-trin-opsætning.
 
 ## Kvalitet
+
+Se [UX-gennemgang og test](docs/09-ux-gennemgang.md) og [designsystemet](docs/03-design-tokens.md).
 
 Mål: Lighthouse 95+ i alle fire kategorier. Fonte er self-hostede via `@fontsource`, ingen tredjepartsscripts før samtykke, billeder i AVIF/WebP, alt statisk HTML.

@@ -17,8 +17,8 @@ export const site = {
     country: 'DK',
   },
   owner: {
-    name: '[UDFYLD: Fornavn Efternavn]',
-    firstName: '[UDFYLD: Fornavn]',
+    name: '', // [UDFYLD] Fulde navn
+    firstName: '', // [UDFYLD] Fornavn
     role: 'Indehaver og CAD-tegner',
   },
   linkedin: '', // [UDFYLD] fx https://www.linkedin.com/company/procad-dk
@@ -30,7 +30,7 @@ export const site = {
   responseHours: 24,
 
   // Tilbudsformularen. Standard: FormSubmit (gratis, virker på GitHub Pages, filer op til 10 MB).
-  // På Simply.com kan den sættes til '/api/tilbud.php' (PHP, filer op til 25 MB).
+  // På Simply.com kan den sættes til '/api/tilbud.php' (PHP, filer op til 15 MB).
   formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT || 'https://formsubmit.co/sinanp2020@hotmail.com', // MIDLERTIDIG (test/forhåndsvisning) – skift til kundens mail før lancering
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '',
   gtmId: import.meta.env.PUBLIC_GTM_ID || '',
@@ -40,7 +40,7 @@ export const mainNav = [
   { href: '/cases/', label: 'Cases' },
   { href: '/proces/', label: 'Proces' },
   { href: '/priser/', label: 'Priser' },
-  { href: '/om/', label: 'Om' },
+  { href: '/om/', label: 'Om ProCAD' },
   { href: '/faq/', label: 'FAQ' },
   { href: '/kontakt/', label: 'Kontakt' },
 ];

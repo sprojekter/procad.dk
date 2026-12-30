@@ -1,107 +1,132 @@
 ---
-// Interaktiv 3D-model af et bukket stålbeslag (three.js), som kan drejes og foldes ud.
-// Kun på computer. Kan drejes, bukkes trinløst (skyder), vises med mål, som stregtegning og fra 4 vinkler.
+// Den samme model i tre visninger. Den statiske gengivelse kræver hverken WebGL eller JavaScript.
+import Icon from './Icon.astro';
 import HeroVisual from './HeroVisual.astro';
 ---
 <figure class="m3d" data-m3d>
   <div class="m3d__stage">
     <div class="m3d__fallback"><HeroVisual /></div>
-    <canvas class="m3d__canvas" role="img" aria-label="3D-model af et bukket stålbeslag, der kan drejes og foldes ud til sin udfoldning."></canvas>
-    <div class="m3d__marks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <div class="m3d__dims" data-dims hidden aria-hidden="true"></div>
-    <div class="m3d__tools" role="toolbar" aria-label="Visning af 3D-modellen">
-      <div class="seg seg--sm" role="group" aria-label="Kameravinkel">
-        <button type="button" data-view="iso" aria-pressed="true" title="Isometrisk">3D</button>
-        <button type="button" data-view="front" aria-pressed="false" title="Set forfra">Front</button>
-        <button type="button" data-view="side" aria-pressed="false" title="Set fra siden">Side</button>
-        <button type="button" data-view="top" aria-pressed="false" title="Set ovenfra">Top</button>
-      </div>
-      <button type="button" class="tool" data-tool="dims" aria-pressed="false" title="Vis mål">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>
-        Mål
-      </button>
-      <button type="button" class="tool" data-tool="draw" aria-pressed="false" title="Vis som stregtegning">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-        Streg
-      </button>
-    </div>
-    <span class="m3d__hint" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>
-      Træk for at dreje
-    </span>
+    <canvas class="m3d__canvas" aria-hidden="true"></canvas>
+    <svg data-dims class="m3d__dims" viewBox="0 0 640 440" aria-hidden="true">
+      <defs>
+        <marker id="dim-arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path d="M10 3.5 0 0v7Z" fill="var(--c-orange)" />
+        </marker>
+      </defs>
+      <g data-lines>
+        <g stroke="var(--c-orange)" stroke-width="1.15" fill="none">
+          <path d="M154 317 140 349 M366 407 352 439 M370 407 387 437 M508 329 525 359 M129 279H84 M129 116H84" opacity=".8"/>
+          <path d="M143 342 355 432" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+          <path d="M383 430 521 352" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+          <path d="M92 279V116" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+          <path d="M235 126 340 94h60" marker-start="url(#dim-arrow)"/>
+          <text transform="translate(249 387) rotate(23)" text-anchor="middle" dy=".35em">120</text>
+          <text transform="translate(452 391) rotate(-29.5)" text-anchor="middle" dy=".35em">90</text>
+          <text transform="translate(92 197) rotate(-90)" text-anchor="middle" dy=".35em">80</text>
+          <text x="370" y="85" text-anchor="middle">Ø36</text>
+        </g>
+      </g>
+    </svg>
+    <span class="m3d__hint" aria-hidden="true"><Icon icon="rotate" tile={false} size={16}/> Træk for at dreje</span>
   </div>
-  <figcaption class="m3d__bar">
-    <div class="seg" role="group" aria-label="Vis emnet">
-      <button type="button" data-fold="1" aria-pressed="true">Bukket</button>
-      <button type="button" data-fold="0" aria-pressed="false">Udfoldet</button>
+  <figcaption>
+    <span class="sr-only">Eksempel på et bukket stålbeslag med en 90 mm bred bund, en flange på 80 mm og et hul på 36 mm i diameter.</span>
+    <div class="m3d__controls" role="group" aria-label="Vis stålbeslaget som">
+      <div class="m3d__modes">
+        <button type="button" data-mode="model" aria-pressed="true"><Icon icon="cube" tile={false} size={18} />3D-model</button>
+        <button type="button" data-mode="drawing" aria-pressed="false"><Icon icon="pen" tile={false} size={18} />Tegning</button>
+        <button type="button" data-mode="flat" aria-pressed="false"><Icon icon="flat" tile={false} size={18} />Udfoldet</button>
+      </div>
+      <button type="button" class="icon" data-settings aria-controls="model-settings" aria-expanded="false" aria-label="Visningsindstillinger" title="Kameravinkel, bukkevinkel og mål"><Icon icon="tune" tile={false} size={19} /></button>
     </div>
-    <label class="m3d__angle">
-      <span class="sr-only">Bukkevinkel</span>
-      <input type="range" min="0" max="90" step="2.5" value="90" data-angle />
-      <output data-angle-out>90°</output>
-    </label>
-    <span class="m3d__meta">S235 · t 3 mm · R3</span>
+    <span class="m3d__static mono">Stålbeslag · S235 · 6 mm · R6</span>
+    <div class="m3d__settings" id="model-settings" hidden>
+      <div class="m3d__group">
+        <strong class="sr-only">Visning</strong>
+        <button type="button" class="icon" data-dismiss aria-label="Luk visningsindstillinger"><Icon icon="close" tile={false} size={18}/></button>
+      </div>
+      <div class="m3d__views" role="group" aria-label="Kameravinkel">
+        <button type="button" data-view="iso" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+      </div>
+      <div class="m3d__angle">
+        <label for="fold-angle">Bukkevinkel</label>
+        <input id="fold-angle" type="range" min="0" max="90" step="2.5" value="90" data-angle />
+        <output for="fold-angle" data-angle-out>90°</output>
+      </div>
+      <label class="m3d__units"><input type="checkbox" checked data-measures />Vis mål i mm</label>
+      <small class="mono">S235 · 6 mm · R6</small>
+    </div>
   </figcaption>
 </figure>
 
 <style>
-  .m3d { margin: 0; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-xl); box-shadow: var(--shadow-md); overflow: hidden; }
-  .m3d__stage { position: relative; aspect-ratio: 5 / 4; background: radial-gradient(120% 90% at 50% 20%, var(--c-white), var(--c-paper)); }
-  .m3d__fallback { position: absolute; inset: 6% 8%; transition: opacity .6s var(--ease); }
-  .m3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease); cursor: grab; touch-action: pan-y; }
+  .m3d { position: relative; margin: 0; width: 100%; max-width: 42rem; justify-self: center; }
+  .m3d__stage { position: relative; aspect-ratio: 640/440; }
+  .m3d__fallback, .m3d__canvas, .m3d__dims { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m3d__canvas { cursor: grab; touch-action: pan-y; }
   .m3d__canvas:active { cursor: grabbing; }
-  .m3d.is-ready .m3d__canvas { opacity: 1; }
-  .m3d.is-ready .m3d__fallback { opacity: 0; }
-  .m3d__hint { position: absolute; left: 1.5rem; bottom: 1.5rem; display: inline-flex; align-items: center; gap: .4rem; font-size: var(--fs-xs); color: var(--c-muted); background: color-mix(in srgb, var(--c-white) 85%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--c-line); padding: .3rem .6rem; border-radius: 999px; opacity: 0; transition: opacity .4s var(--ease); }
-  .m3d.is-ready .m3d__hint { opacity: 1; }
+  .m3d__dims { pointer-events: none; overflow: visible; }
+  .m3d__dims :global(text) { font: 400 16px var(--font-mono); fill: var(--c-ink); stroke: var(--c-hero); stroke-width: 6px; paint-order: stroke; }
+  .m3d__hint { position: absolute; right: 3%; top: 3%; display: flex; align-items: center; gap: .45rem; color: var(--c-muted); font-size: .79rem; pointer-events: none; transition: opacity .25s var(--ease); }
   .m3d.is-touched .m3d__hint { opacity: 0; }
-  .m3d__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem .9rem; border-top: 1px solid var(--c-line); }
-  .m3d__tools { position: absolute; top: 1.5rem; right: 1.5rem; display: flex; gap: .4rem; opacity: 0; transition: opacity .4s var(--ease); }
-  .m3d.is-ready .m3d__tools { opacity: 1; }
-  .m3d__tools .seg, .tool { background: color-mix(in srgb, var(--c-white) 82%, transparent); backdrop-filter: blur(8px); }
-  .seg--sm button { min-height: 2rem; padding: .3rem .6rem; font-size: var(--fs-xs); }
-  .tool { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; font: 500 var(--fs-xs) var(--font-sans); color: var(--c-muted); border: 1px solid var(--c-line); border-radius: var(--r-sm); padding: .3rem .65rem; cursor: pointer; transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
-  .tool:hover { color: var(--c-ink); }
-  .tool[aria-pressed="true"] { color: var(--c-ink); border-color: var(--c-orange); }
-  .tool[aria-pressed="true"] svg { color: var(--c-orange); }
-  /* Orange hjørnemærker som på en tegning – "tegner sig ind", når modellen er klar */
-  .m3d__marks { position: absolute; inset: .75rem; pointer-events: none; }
-  .m3d__marks span { position: absolute; width: 18px; height: 18px; border: 0 solid var(--c-orange); opacity: 0; transform: scale(.6); transition: opacity .5s var(--ease), transform .7s var(--ease); }
-  .m3d__marks span:nth-child(1) { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; transform-origin: top left; }
-  .m3d__marks span:nth-child(2) { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; transform-origin: top right; }
-  .m3d__marks span:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; transform-origin: bottom left; }
-  .m3d__marks span:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; transform-origin: bottom right; }
-  .m3d.is-ready .m3d__marks span { opacity: .85; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .m3d__marks span { transition: none; } }
-  .m3d__dims { position: absolute; inset: 0; pointer-events: none; }
-  .m3d__dims :global(.m3d__dim) { position: absolute; left: 0; top: 0; font: 500 .75rem var(--font-mono); color: var(--c-ink); background: var(--c-white); border: 1px solid var(--c-line-strong); padding: .1rem .4rem; border-radius: 6px; white-space: nowrap; transition: opacity .25s var(--ease); will-change: transform; }
-  .m3d__dims :global(.m3d__dim--accent) { border-color: var(--c-orange); color: var(--c-ink); }
-  /* Kontroller vises (og kan fokuseres) først, når 3D kører – ellers står stregtegningen alene */
-  .m3d:not(.is-ready) :is(.m3d__angle, .m3d__bar .seg, .m3d__tools) { visibility: hidden; }
-  .m3d__angle { display: inline-flex; align-items: center; gap: .6rem; flex: 1 1 9rem; min-width: 8rem; max-width: 14rem; }
-  .m3d__angle input { flex: 1; accent-color: var(--c-orange); min-height: 2rem; cursor: pointer; }
-  .m3d__angle output { font: 500 var(--fs-xs) var(--font-mono); color: var(--c-ink); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
-  .m3d__meta { font: 500 var(--fs-xs) var(--font-mono); color: var(--c-muted); }
-  .seg { display: inline-flex; padding: 3px; background: var(--c-paper); border: 1px solid var(--c-line); border-radius: 10px; }
-  .seg button { font: 500 .875rem var(--font-sans); color: var(--c-muted); background: transparent; border: 0; padding: .4rem .85rem; border-radius: 7px; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
-  .seg button[aria-pressed="true"] { background: var(--c-white); color: var(--c-ink); box-shadow: var(--shadow-sm); }
-  :global(:root[data-theme="dark"]) .seg button[aria-pressed="true"] { background: var(--c-line-strong); }
+  .m3d:not(.is-ready) :is(.m3d__canvas,.m3d__hint,.m3d__controls), .m3d.is-ready :is(.m3d__fallback,.m3d__static) { visibility: hidden; }
+  figcaption { display: grid; place-items: center; margin-top: 1.275rem; }
+  .m3d__controls, .m3d__static { grid-area: 1 / 1; }
+  .m3d__static { color: var(--c-muted); }
+  .m3d__controls, .m3d__modes, .m3d__views, .m3d__group, .m3d__angle, .m3d__units { display: flex; align-items: center; gap: .5rem; }
+  .m3d__modes, .m3d__controls > .icon, .m3d__settings {
+    border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-white); box-shadow: var(--shadow-sm);
+  }
+  .m3d__modes, .m3d__views { padding: .25rem; gap: .125rem; }
+  button { display: inline-flex; gap: .45rem; align-items: center; justify-content: center; cursor: pointer; min-height: 2.25rem; padding: 0 .85rem; border-radius: var(--r-sm); color: var(--c-muted); font-size: .865rem; font-weight: 550; white-space: nowrap; transition: background-color .18s, color .18s; }
+  button:hover, .m3d__controls > .icon:hover { color: var(--c-ink); background: var(--c-paper); }
+  button[aria-pressed=true], .m3d__controls > .icon[aria-expanded=true] { background: var(--c-ink); color: var(--c-on-ink); }
+  .icon { width: 2.6rem; padding: 0; }
+  .m3d__controls > .icon { height: 2.875rem; width: 2.875rem; }
+  .m3d__settings { display: grid; width: min(25rem, 93%); gap: .55rem .45rem; align-items: center; grid-template-columns: minmax(0,1fr) auto; padding: .8rem 1rem; margin-top: .65rem; font-size: .865rem; }
+  .m3d__group { grid-area: 1 / 2; justify-self: end; }
+  .m3d__views { grid-area: 1 / 1 / 2 / -1; margin-right: 2.85rem; }
+  .m3d__angle { grid-column: 1 / -1; }
+  .m3d__units { min-height: 2rem; }
+  .m3d__settings small { justify-self: end; }
+  .m3d__views { background: var(--c-paper); border-radius: var(--r-sm); }
+  .m3d__views button { flex: 1; padding-inline: .5rem; }
+  .m3d__angle input { flex: 1; min-width: 0; width: 4rem; height: 2rem; }
+  .m3d__angle output { min-width: 5ch; text-align: right; }
+  .m3d__units, .m3d__settings input { cursor: pointer; accent-color: var(--c-focus); }
+  .m3d__units input { width: 1.1rem; height: 1.1rem; }
+  .m3d__settings small { color: var(--c-muted); }
+  @media (max-width: 54.99rem) { .m3d { max-width: 32rem; } }
+  @media (max-width: 32rem) {
+    .m3d { width: calc(100% + var(--gutter)); }
+    .m3d__controls { gap: .375rem; }
+    button { font-size: .79rem; gap: .3rem; padding-inline: .48rem; min-height: 2.4rem; }
+    .m3d__modes button :global(svg) { width: 1rem; }
+    .m3d__hint { font-size: .72rem; }
+    .m3d__dims :global(text) { font-size: 19px; }
+    .m3d__settings { padding: .55rem .7rem; }
+    .m3d__settings small { font-size: .72rem; }
+    .m3d__views button { padding: 0 .25rem; }
+  }
+  @media (max-width: 23rem) { .m3d__modes button :global(svg) { display: none; } }
 </style>
 
 <script>
-  // Kun på computer (≥ 64rem), ikke ved "Spar data", og først når browseren er ledig efter load.
-  const root = document.querySelector<HTMLElement>('[data-m3d]');
-  const desktop = window.matchMedia('(min-width: 64rem)').matches;
-  const saveData = (navigator as any).connection?.saveData === true;
-  const canWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-  if (root && desktop && !saveData && canWebGL) {
-    const start = async () => {
+  const root = document.querySelector<HTMLElement>('[data-m3d]')!;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  async function start() {
+    try {
+      if (saveData || !root.querySelector('canvas')?.getContext('webgl2', { alpha: true, antialias: true })) return;
       const { initBracket } = await import('../scripts/bracket3d');
       initBracket(root);
-    };
-    const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
-    const go = () => idle(() => start().catch((e) => console.warn('[3D] kunne ikke starte – viser stregtegning', e)));
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', go, { once: true });
+    } catch (e) {
+      console.warn('Viser det statiske beslag', e);
+    }
   }
+  const go = () => 'requestIdleCallback' in window ? window.requestIdleCallback(start, { timeout: 1400 }) : setTimeout(start, 100);
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
 </script>

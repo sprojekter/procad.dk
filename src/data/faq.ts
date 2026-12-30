@@ -1,5 +1,5 @@
 // Spørgsmål og svar – formuleret som kundens egne spørgsmål.
-// `home: true` vises som uddrag på forsiden. Ret [UDFYLD]-steder før lancering.
+// `home: true` vises som uddrag på forsiden.
 export interface FaqItem { q: string; a: string; cat: 'pris' | 'levering' | 'filer' | 'fortrolighed' | 'samarbejde'; home?: boolean }
 
 export const faqCategories: Record<FaqItem['cat'], string> = {
@@ -14,22 +14,22 @@ export const faq: FaqItem[] = [
   {
     cat: 'pris', home: true,
     q: 'Hvad koster en arbejdstegning?',
-    a: 'Det afhænger af emnets kompleksitet og hvad du har i forvejen. Du får altid en fast pris, før jeg går i gang. En enkel pladedel med få bukninger koster typisk [UDFYLD: fra X kr.] ekskl. moms. Løbende opgaver kan køre på timepris: [UDFYLD: X kr./time ekskl. moms].',
+    a: 'Prisen afhænger især af, hvor mange dele og buk der er, hvilke mål der er kritiske, og hvad du allerede har på tegning. Send det, du har, så får du en fast pris, før jeg går i gang.',
   },
   {
     cat: 'pris',
     q: 'Hvad er med i prisen?',
-    a: 'Tegningen eller filerne i de aftalte formater, kontrol af mål og mindre rettelser inden for opgaven [UDFYLD: fx op til 2 rettelsesrunder]. Ændringer i selve designet efter levering prissættes særskilt – det får du at vide på forhånd.',
+    a: 'Tegningen eller filerne i de aftalte formater, kontrol af mål og mindre rettelser inden for opgaven. Ændringer i selve designet efter levering prissættes særskilt – det får du at vide på forhånd.',
   },
   {
     cat: 'levering', home: true,
     q: 'Hvor hurtigt kan I levere?',
-    a: 'Du får svar på din forespørgsel inden for 24 timer på hverdage. Enkle tegninger og DXF-filer leveres typisk på [UDFYLD: 1–3 hverdage]. Større opgaver aftaler vi en dato for. Har produktionen travlt, så skriv det – hasteopgaver kan ofte lade sig gøre.',
+    a: 'Du får svar på din forespørgsel inden for 24 timer på hverdage. Vi aftaler en leveringsdato ud fra opgavens omfang. Har produktionen travlt, så skriv det – hasteopgaver kan ofte lade sig gøre.',
   },
   {
     cat: 'filer', home: true,
     q: 'Hvilke filformater kan I levere?',
-    a: 'PDF, DXF, DWG, STEP og IGES – og native filer fra [UDFYLD: SolidWorks/Inventor/AutoCAD]. DXF-filer leveres i 1:1 med lukkede konturer og lag til skæring, gravering og buk, så de kan gå direkte i laser-, plasma- eller vandskæreren.',
+    a: 'PDF, DXF, DWG, STEP og IGES. Har du brug for en fil til et bestemt CAD-program, så skriv program og version. DXF-filer leveres i 1:1 med lukkede konturer og lag til skæring, gravering og buk, så de kan gå direkte i laser-, plasma- eller vandskæreren.',
   },
   {
     cat: 'filer',
@@ -49,12 +49,12 @@ export const faq: FaqItem[] = [
   {
     cat: 'fortrolighed', home: true,
     q: 'Skriver I under på en NDA?',
-    a: 'Ja. Send jeres egen fortrolighedsaftale, eller brug min standard-NDA [UDFYLD: link/vedhæftning]. Filer og tegninger deles ikke med andre og slettes efter aftale, når opgaven er afsluttet.',
+    a: 'Ja. Send jeres egen fortrolighedsaftale, før I deler tegninger eller filer. Filer og tegninger deles ikke med andre og slettes efter aftale, når opgaven er afsluttet.',
   },
   {
     cat: 'fortrolighed',
     q: 'Hvem ejer tegningerne og filerne?',
-    a: 'Det gør du. Når fakturaen er betalt, overgår rettighederne til tegninger og filer til dig [UDFYLD: bekræft i handelsbetingelser]. Jeg viser kun dit projekt som case, hvis du har sagt ja.',
+    a: 'Vi afklarer rettigheder og brugsret som en del af aftalen, inden jeg går i gang. Jeg viser kun dit projekt som case, hvis du har sagt ja.',
   },
   {
     cat: 'samarbejde',
@@ -64,7 +64,7 @@ export const faq: FaqItem[] = [
   {
     cat: 'samarbejde',
     q: 'Arbejder I kun med metal?',
-    a: 'Metalbearbejdning er mit speciale – pladearbejde, svejste konstruktioner og CNC-bearbejdede emner. Andre opgaver kan også lade sig gøre; skriv og spørg.',
+    a: 'Metalbearbejdning er mit speciale – pladearbejde, svejste konstruktioner og CNC-bearbejdede emner. Har du en anden opgave, er du velkommen til at spørge.',
   },
   {
     cat: 'samarbejde',

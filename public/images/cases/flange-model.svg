@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#637889" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#e76616" d="M0 0 12 3.5 0 7Z"/></marker>
+    
+    <linearGradient id="side">
+      <stop stop-color="#343c46"/><stop offset=".18" stop-color="#a8b8c5"/><stop offset=".29" stop-color="#eaeff3"/><stop offset=".47" stop-color="#748292"/><stop offset=".68" stop-color="#404c58"/><stop offset=".85" stop-color="#9eacb4"/><stop offset="1" stop-color="#3c444e"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#8998a7"/><stop offset=".4" stop-color="#e1e9ed"/><stop offset=".75" stop-color="#7e8f9f"/><stop offset="1" stop-color="#cad6de"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#101c29" stop-opacity=".6"/><stop offset="1" stop-color="#101c29" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#eff3f6"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="rotate(0 400 300)" fill="none" stroke="#263848" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+    <g stroke="#465765" stroke-width="1.4">
+    <ellipse cx="408" cy="387" rx="287" ry="173" fill="url(#shadow)" stroke="none"/>
+    <path d="M166 300v58a234 135 0 0 0 468 0v-58Z" fill="url(#side)"/>
+    <ellipse cx="400" cy="300" rx="234" ry="135" fill="url(#face)"/>
+    <ellipse cx="400" cy="300" rx="230" ry="132" stroke="#eef3fc"/>
+    <ellipse cx="552.44" cy="336.35" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="463.14" cy="387.77" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="336.86" cy="387.77" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="247.56" cy="336.35" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="247.56" cy="263.65" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="336.86" cy="212.23" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="463.14" cy="212.23" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <ellipse cx="552.44" cy="263.65" rx="20" ry="11.6" fill="#343f4d" stroke="#f1f3f5"/>
+    <path d="M288 195v105a112 65 0 0 0 224 0V195Z" fill="url(#side)"/>
+    <ellipse cx="400" cy="195" rx="112" ry="65" fill="url(#face)"/>
+    <ellipse cx="400" cy="195" rx="107" ry="62" stroke="#edf4f9"/>
+    <ellipse cx="400" cy="195" rx="70" ry="40" fill="#273340" stroke="#edf4f9" stroke-width="2"/>
+    <path d="M330 195a70 40 0 0 1 140 0v6a70 40 0 0 0-140 0Z" fill="#788a9e"/>
+    <path d="M166 305a234 135 0 0 0 468 0M288 201a112 65 0 0 0 224 0" stroke="#f0f3f6"/>
+    </g>
+  </g>
+</svg>

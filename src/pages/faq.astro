@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
 import CTASection from '../components/CTASection.astro';
 import { faq, faqCategories, type FaqItem } from '../data/faq';
 
@@ -19,73 +20,97 @@ const schema = {
   <PageHeader
     crumbs={[{ label: 'FAQ', href: '/faq/' }]}
     title="Spørgsmål og svar"
-    lead="Vælg et emne – eller send dit spørgsmål med din fil."
+    lead="Søg i spørgsmål og svar, eller vælg et emne."
   />
 
   <section class="section section--tight faqs">
     <div class="wrap faqp" data-faq>
       <div class="faqp__tools">
+        <label class="faqp__search"><span class="sr-only">Søg i spørgsmål og svar</span>
+          <Icon icon="search" tile={false} size={19}/>
+          <input type="search" class="input" placeholder="Søg, fx DXF eller pris" data-search />
+        </label>
         <div class="faqp__cats" role="group" aria-label="Emner">
-          <button type="button" class="faqp__cat" aria-pressed="true" data-cat="alle">Alle</button>
+          <button type="button" class="faqp__cat" aria-pressed="true" data-cat="alle">Alle emner</button>
           {cats.map(([k, v]) => <button type="button" class="faqp__cat" aria-pressed="false" data-cat={k}>{v}</button>)}
         </div>
       </div>
 
       <div class="faqp__list">
+        <p role="status" class="sr-only" data-count></p>
         {faq.map((i) => (
           <details class="faq-item" data-cat={i.cat}>
             <summary>{i.q}</summary>
             <div class="faq-answer"><p>{i.a}</p></div>
           </details>
         ))}
-        <p class="faqp__empty" hidden data-faq-empty>Ingen spørgsmål her. <a href="/kontakt/" class="link" data-open-quote>Spørg mig direkte</a></p>
+        <div class="faqp__empty" hidden data-faq-empty>
+          <h2>Ingen spørgsmål matcher</h2>
+          <p>Prøv et andet ord, eller fjern dine filtre.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-clear>Vis alle spørgsmål</button>
+          <a href="/kontakt/" class="link">Kontakt mig</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <CTASection heading="Fandt du ikke svaret?" text="Send dit spørgsmål sammen med din fil – så får du både svar og en pris." />
+  <CTASection heading="Fandt du ikke svaret?" text="Send et par linjer om din opgave. Du er også velkommen til at ringe." />
 </BaseLayout>
 
 <style>
-  .faqp { display: grid; gap: 2rem; }
-  @media (min-width: 64rem) { .faqp { grid-template-columns: 18rem 1fr; gap: 4rem; align-items: start; } .faqp__tools { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+  .faqp { display: grid; align-items: start; gap: 1.5rem; }
   .faqp__tools { display: grid; gap: 1rem; }
-  .faqp__cats { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(1.25rem, .5rem + 3vw, 2.5rem)); padding: .5rem clamp(1.25rem, .5rem + 3vw, 2.5rem); position: sticky; top: 0; z-index: 5; background: var(--c-paper); }
-  .faqp__cats::-webkit-scrollbar { display: none; }
-  @media (min-width: 64rem) { .faqp__cats { margin: 0; padding: 0; position: static; background: none; } }
-  @media (min-width: 64rem) { .faqp__cats { flex-direction: column; align-items: stretch; } }
-  .faqp__cat { flex: 0 0 auto; min-height: 2.75rem; text-align: left; font: 500 .9375rem var(--font-sans); color: var(--c-muted); background: var(--c-white); border: 1px solid var(--c-line); border-radius: 999px; padding: 0 1rem; cursor: pointer; white-space: nowrap; }
-  @media (min-width: 64rem) { .faqp__cat { border-radius: 10px; border-color: transparent; } }
-  .faqp__cat:hover { color: var(--c-ink); }
-  .faqp__cat[aria-pressed="true"] { color: var(--c-ink); background: var(--c-white); border-color: var(--c-line); box-shadow: var(--shadow-sm); }
-  .faqp__list { min-width: 0; }
-  .faqp__empty { padding: 1.5rem 0; color: var(--c-muted); }
+  .faqp__search { position: relative; }
+  .faqp__search :global(svg) { position: absolute; top: 50%; left: .85rem; transform: translateY(-50%); color: var(--c-muted); }
+  .faqp__search input { padding-left: 2.6rem; }
+  .faqp__search input::placeholder { opacity: 1; color: var(--c-muted); }
+  .faqp__cats { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .faqp__cat { min-height: 2.75rem; text-align: left; font-size: .865rem; font-weight: 500; color: var(--c-muted); background: var(--c-white); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); padding: .3rem .8rem; cursor: pointer; }
+  .faqp__cat:hover { color: var(--c-ink); border-color: var(--c-field); }
+  .faqp__cat[aria-pressed=true] { color: var(--c-on-ink); background: var(--c-ink); border-color: var(--c-ink); font-weight: 600; }
+  .faqp__list { border-top: 1px solid var(--c-line-strong); }
+  .faqp__empty { padding: 2rem 0; color: var(--c-muted); }
+  .faqp__empty h2 { font-size: var(--fs-xl); margin-bottom: .65rem; }
+  .faqp__empty .btn { margin: 1.3rem 1rem 0 0; }
+  :global(.no-js) .faqp__tools { display: none; }
+  @media (min-width: 56rem) {
+    .faqp { grid-template-columns: 19rem minmax(0, 1fr); gap: 6vw; }
+    .faqp__tools { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+    .faqp__cats { flex-direction: column; }
+    .faqp__cat { font-size: var(--fs-sm); padding-inline: 1rem; }
+    :global(.no-js) .faqp { display: block; max-width: 56rem; }
+  }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-faq]');
-  if (root) {
-    const items = Array.from(root.querySelectorAll<HTMLDetailsElement>('.faq-item'));
-    const empty = root.querySelector<HTMLElement>('[data-faq-empty]')!;
-    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cat]')).filter((b) => b.tagName === 'BUTTON');
-    let cat = 'alle';
-    const norm = (s: string) => s.toLowerCase().normalize('NFKD');
-    const apply = () => {
-      const q = '';
-      let shown = 0;
-      items.forEach((it) => {
-        const okCat = cat === 'alle' || it.dataset.cat === cat;
-        const okQ = !q || norm(it.textContent || '').includes(q);
-        it.hidden = !(okCat && okQ);
-        if (!it.hidden) shown++;
-        if (q && !it.hidden) it.open = true;
-      });
-      empty.hidden = shown > 0;
-    };
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      cat = b.dataset.cat || 'alle';
-      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      apply();
-    }));
+  const root = document.querySelector<HTMLElement>('[data-faq]')!;
+  const items = Array.from(root.querySelectorAll<HTMLDetailsElement>('.faq-item'));
+  const empty = root.querySelector<HTMLElement>('[data-faq-empty]')!;
+  const buttons = root.querySelectorAll<HTMLButtonElement>('button[data-cat]');
+  const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const normalize = (s: string) => s.toLocaleLowerCase('da-DK').normalize('NFC');
+  let category = 'alle';
+  function filter() {
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const item of items) {
+      const match = category === 'alle' || category === item.dataset.cat;
+      const text = normalize(item.textContent ?? '');
+      item.hidden = !match || !words.every(w => text.includes(w));
+      if (!item.hidden) shown++;
+      item.open = !item.hidden && words.length > 0;
+    }
+    buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.cat === category)));
+    count.textContent = shown + ' af ' + items.length + ' spørgsmål';
+    empty.hidden = shown > 0;
   }
+  search.addEventListener('input', filter);
+  buttons.forEach(b => b.addEventListener('click', () => { category = b.dataset.cat!; filter(); }));
+  root.querySelector('[data-clear]')!.addEventListener('click', () => {
+    search.value = '';
+    category = 'alle';
+    filter();
+    search.focus();
+  });
 </script>

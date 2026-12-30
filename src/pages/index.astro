@@ -1,251 +1,141 @@
 ---
-// Forside. Mål: ≤ 3,5 skærme på computer, ≤ 4 på mobil.
-// Computer: hero m. 3D · ydelser som faner · cases · proces + hvorfor · FAQ + dropfelt.
-// Mobil (eget format): kort hero uden 3D · ydelser 2×2 · cases-karrusel · proces-liste · FAQ · CTA.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Model3D from '../components/Model3D.astro';
 import Icon from '../components/Icon.astro';
-import Media from '../components/Media.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import CaseCard from '../components/CaseCard.astro';
 import FaqList from '../components/FaqList.astro';
-import CTASection from '../components/CTASection.astro';
 import { site } from '../data/site';
 import { faq } from '../data/faq';
 
-const services = (await getCollection('ydelser')).sort((a, b) => a.data.order - b.data.order);
-const icons = ['ruler', 'file', 'cube', 'doc'] as const;
 const featured = (await getCollection('cases')).filter((c) => c.data.featured).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
-const homeFaq = faq.filter((f) => f.home).slice(0, 3);
+const homeFaq = faq.filter((f) => f.home).slice(0, 4);
 ---
 <BaseLayout
   title="CAD-tegner til metal – arbejdstegninger og DXF | ProCAD"
   description="CAD-tegner med baggrund fra værkstedet. Arbejdstegninger, DXF/STEP til laser, kantbuk og CNC, 3D-modellering og styklister. Fast pris og svar inden 24 timer."
 >
-  <!-- Hero -->
-  <section class="hero grid-paper">
+  <section class="hero grid-paper" aria-labelledby="main-title">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <h1>Produktionsklare CAD-tegninger til metal&shy;bearbejdning.</h1>
-        <p class="lead">Arbejdstegninger, DXF/STEP, 3D og styklister – fra en tegner, der kommer fra værkstedet.</p>
+        <p class="eyebrow">Tegnestue til metalindustrien</p>
+        <h1 id="main-title">CAD-tegninger<br />til produktion<span>.</span></h1>
+        <p class="lead">Jeg omsætter dine skitser, fotos og 3D&#8209;modeller til arbejdstegninger og filer til laser, kantbuk og CNC.</p>
         <div class="hero__actions">
-          <a href="/kontakt/" class="btn btn-primary hero__cta" data-open-quote>Send fil – få fast pris</a>
-          <a href="#cases" class="btn btn-secondary hero__alt">Se før og efter</a>
+          <a href="/kontakt/" class="btn btn-accent" data-open-quote><Icon icon="upload" tile={false} /> Send fil og få pris</a>
+          <a href="#cases" class="btn btn-secondary">Se cases <Icon icon="down" tile={false} size={18} /></a>
         </div>
         <ul class="hero__trust" aria-label="Det kan du regne med">
-          <li><Icon icon="clock" tile={false} size={16} /> Svar inden 24 timer</li>
-          <li><Icon icon="price" tile={false} size={16} /> Fast pris</li>
-          <li><Icon icon="lock" tile={false} size={16} /> NDA</li>
-          <li class="hero__trust-wide"><Icon icon="file" tile={false} size={16} /> DXF, DWG, STEP, PDF</li>
+          <li><Icon icon="clock" tile={false} size={17} /> Svar inden {site.responseHours} timer på hverdage</li>
+          <li><Icon icon="lock" tile={false} size={16} /> NDA efter aftale</li>
         </ul>
       </div>
-      <div class="hero__visual"><Model3D /></div>
+      <Model3D />
     </div>
   </section>
 
-  <!-- Ydelser: faner på computer, fliser på mobil -->
-  <section class="section section--first" aria-labelledby="ydelser-h">
+  <section class="section services bg-surface" aria-labelledby="ydelser-h">
     <div class="wrap">
-      <h2 id="ydelser-h" class="h2">Fra skitse til fil, maskinen kan læse.</h2>
-
-      <ul class="tiles">
-        {services.map((s, i) => (
-          <li><a href={`/ydelser/${s.id}/`} class="tile card"><Icon icon={icons[i]} /><strong>{s.data.navTitle.replace(' (DXF/STEP)', '')}</strong><span>{s.data.navDescription}</span></a></li>
-        ))}
-      </ul>
-
-      <div class="tabs" data-tabs>
-        <div class="tabs__list" role="tablist" aria-label="Ydelser">
-          {services.map((s, i) => (
-            <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-              <Icon icon={icons[i]} tile={false} size={18} /> {s.data.navTitle}
-            </button>
-          ))}
-        </div>
-        {services.map((s, i) => (
-          <div class="tabs__panel card" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}>
-            <div class="tabs__text">
-              <p class="kicker">{s.data.problem}</p>
-              <h3>{s.data.h1}</h3>
-              <p class="muted">{s.data.intro}</p>
-              <ul class="ticks">{s.data.deliverables.slice(0, 3).map((d) => <li>{d}</li>)}</ul>
-              <div class="tabs__actions">
-                <a href="/kontakt/" class="btn btn-primary" data-open-quote data-service={s.id}>Få pris på {s.data.navTitle.replace(' (DXF/STEP)', '').toLowerCase()}</a>
-                <a href={`/ydelser/${s.id}/`} class="link">Læs mere</a>
-              </div>
-            </div>
-            <Media src={s.data.image.src} alt={s.data.image.alt} ratio="4 / 3" sizes="40vw" />
-          </div>
-        ))}
+      <div class="row-head">
+        <h2 id="ydelser-h">Ydelser</h2>
+        <a href="/ydelser/" class="link">Alle ydelser</a>
       </div>
+      <ServiceGrid compact />
     </div>
   </section>
 
-  <!-- Cases -->
   <section class="section" id="cases" aria-labelledby="cases-h">
     <div class="wrap">
       <div class="row-head">
-        <h2 id="cases-h" class="h2">Før og efter.</h2>
+        <h2 id="cases-h">Før og efter</h2>
         <a href="/cases/" class="link">Alle cases</a>
       </div>
-      <div class="cases">{featured.map((c) => <CaseCard entry={c} />)}</div>
+      <div class="case-grid">{featured.map((c) => <CaseCard entry={c} />)}</div>
     </div>
   </section>
 
-  <!-- Proces + hvorfor -->
-  <section class="section section--tight bg-surface rule-y" aria-labelledby="proces-h">
+  <section class="section bg-surface rule-y" aria-labelledby="proces-h">
     <div class="wrap">
       <div class="row-head">
-        <h2 id="proces-h" class="h2">Sådan foregår det.</h2>
-        <a href="/proces/" class="link">Detaljer</a>
+        <h2 id="proces-h">Sådan foregår det</h2>
+        <a href="/proces/" class="link">Se hele processen</a>
       </div>
       <ProcessSteps />
-      <div class="why">
-        <p class="why__lead"><strong>Tegnet af en, der har stået ved maskinen.</strong> [UDFYLD: fx uddannet smed, 12 år på værksted.] <a href="/om/" class="link">Om ProCAD</a></p>
-        <ul class="why__list">
-          <li><Icon icon="chat" tile={false} size={18} /> Dansk og personligt</li>
-          <li><Icon icon="ruler" tile={false} size={18} /> DS/EN ISO</li>
-          <li><Icon icon="layers" tile={false} size={18} /> Jeres tegningsramme</li>
-          <li><Icon icon="cube" tile={false} size={18} /> Hele opgaven eller kapacitet</li>
-        </ul>
-      </div>
+      <p class="byline">Fra første skitse til sidste rettelse har du direkte kontakt med den, der tegner din opgave. <a href="/om/" class="link">Om ProCAD</a></p>
     </div>
   </section>
 
-  <!-- FAQ + dropfelt -->
-  <section class="section section--tight" aria-labelledby="faq-h">
+  <section class="section" aria-labelledby="faq-h">
     <div class="wrap faq-cta">
       <div>
         <div class="row-head">
-          <h2 id="faq-h" class="h2">Typiske spørgsmål.</h2>
-          <a href="/faq/" class="link">Alle</a>
+          <h2 id="faq-h">Ofte stillede spørgsmål</h2>
+          <a href="/faq/" class="link">Alle svar</a>
         </div>
         <FaqList items={homeFaq} />
       </div>
-      <div class="drop card" data-home-drop>
-        <Icon icon="upload" />
-        <h3>Træk din fil hertil</h3>
-        <p class="muted">Skitse, foto, PDF, DXF eller STEP. Du får en fast pris inden for {site.responseHours} timer.</p>
-        <a href="/kontakt/" class="btn btn-primary" data-open-quote>Vælg filer</a>
+      <div class="drop bg-dark" data-home-drop>
+        <Icon icon="upload" tile={false} size={32} />
+        <h2>Få en fast pris</h2>
+        <p>En skitse, et foto eller en kort beskrivelse er nok til at komme i gang.</p>
+        <a href="/kontakt/" class="btn btn-accent" data-open-quote>Beskriv opgaven <Icon icon="arrow" tile={false} size={18} /></a>
+        <small>Du kan også trække filer hertil</small>
       </div>
     </div>
   </section>
-
-  <div class="mobile-only"><CTASection /></div>
 </BaseLayout>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero { padding-block: clamp(1.25rem, .5rem + 3vw, 4rem) clamp(1.5rem, 1rem + 2vw, 3rem); }
-  .hero__grid { display: grid; gap: 2rem; align-items: center; }
-  .hero__visual { display: none; }
-  @media (min-width: 64rem) { .hero__grid { grid-template-columns: 1.05fr 1fr; gap: 3.5rem; } .hero__visual { display: block; } }
-  /* Computer: hero fylder første skærm, så næste sektion ikke bliver skåret over midt i fanerne */
-  @media (min-width: 64rem) and (min-height: 40rem) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-content: center; } }
-  .hero h1 { font-size: var(--fs-display); }
-  .hero .lead { margin-top: .9rem; }
-  .hero__actions { display: grid; gap: .5rem; margin-top: 1.5rem; }
-  .hero__cta { min-height: 3.25rem; font-size: 1rem; }
-  .hero__alt { display: none; }
-  @media (min-width: 36rem) { .hero__actions { display: flex; flex-wrap: wrap; } .hero__alt { display: inline-flex; } }
-  .hero__trust { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: var(--fs-sm); color: var(--c-ink); }
-  .hero__trust li { display: inline-flex; align-items: center; gap: .35rem; }
-  .hero__trust :global(svg) { color: var(--c-muted); }
-  .hero__trust-wide { display: none !important; }
-  @media (min-width: 64rem) { .hero__trust-wide { display: inline-flex !important; } }
-
-  .section--first { padding-top: clamp(1.5rem, 1rem + 2vw, 3.5rem); }
-  .h2 { font-size: var(--fs-h2); letter-spacing: -0.035em; }
-  .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
-  .row-head .link { font-size: var(--fs-sm); white-space: nowrap; }
-
-  /* ---------- Ydelser ---------- */
-  .tiles { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .tile { display: grid; gap: .3rem; align-content: start; min-height: 7.5rem; padding: 1rem; text-decoration: none; color: inherit; }
-  .tile strong { margin-top: .4rem; color: var(--c-ink); font-weight: 600; font-size: .9375rem; line-height: 1.25; }
-  .tile span { font-size: var(--fs-xs); color: var(--c-muted); line-height: 1.4; }
-  .tabs { display: none; }
-  @media (min-width: 64rem) {
-    .tiles { display: none; }
-    .tabs { display: block; margin-top: 1.75rem; }
-  }
-  .tabs__list { display: flex; gap: .25rem; padding: 4px; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-md); width: fit-content; }
-  .tabs__list button { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-muted); font: 500 var(--fs-sm) var(--font-sans); cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
-  .tabs__list button:hover { color: var(--c-ink); }
-  .tabs__list button[aria-selected="true"] { background: var(--c-ink); color: var(--c-on-ink); }
-  .tabs__panel { margin-top: 1rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: center; padding: 8px 8px 8px 2.25rem; }
-  .tabs__panel[hidden] { display: none; }
-  .tabs__text { display: grid; gap: .9rem; padding-block: 1.5rem; }
-  .tabs__text h3 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
-  .tabs__text .kicker { margin: 0; }
-  .tabs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: .5rem; }
-  .tabs__panel :global(.media), .tabs__panel :global(.ph) { border-radius: var(--r-md); }
-  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: var(--fs-sm); }
-  .ticks li { position: relative; padding-left: 1.5rem; }
-  .ticks li::before { content: ""; position: absolute; left: .15rem; top: .38em; width: .7rem; height: .38rem; border-left: 1.6px solid var(--c-ink); border-bottom: 1.6px solid var(--c-ink); transform: rotate(-45deg); }
-
-  /* ---------- Cases ---------- */
-  .cases { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .75rem; margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) .75rem; scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
-  .cases > :global(*) { flex: 0 0 min(80%, 20rem); scroll-snap-align: start; }
-  @media (min-width: 64rem) { .cases { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0; padding: 0; } }
-
-  /* ---------- Hvorfor ---------- */
-  .why { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--c-line); display: grid; gap: 1rem; }
-  .why__lead { font-size: var(--fs-sm); color: var(--c-muted); max-width: 60ch; }
-  .why__lead strong { color: var(--c-ink); font-weight: 600; }
-  .why__lead .link { margin-left: .25rem; }
-  .why__list { display: none; list-style: none; padding: 0; margin: 0; }
-  @media (min-width: 64rem) {
-    .why { grid-template-columns: 1fr 1.3fr; align-items: center; gap: 3rem; }
-    .why__list { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .why__list { gap: .6rem 1.5rem; }
-    .why__list li { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--fs-sm); color: var(--c-ink); }
-    .why__list :global(svg) { color: var(--c-muted); }
-  }
-
-  /* ---------- FAQ + dropfelt ---------- */
+  .hero { border-bottom: 1px solid var(--c-line); overflow: clip; }
+  .hero::before { mask-image: radial-gradient(ellipse 52% 85% at 75% 48%, #000 32%, transparent 100%); }
+  .hero__grid { display: grid; align-items: center; grid-template-columns: minmax(0,1fr); gap: 1rem; padding-block: 2rem 1.5rem; }
+  .hero__copy { position: relative; z-index: 1; }
+  .eyebrow { font-size: clamp(.625rem, 2.67vw, .78rem); }
+  .hero h1 { margin-top: clamp(1.05rem, 1.6vw, 1.5rem); font-size: var(--fs-display); font-weight: 635; letter-spacing: -.062em; line-height: 1.025; }
+  .hero h1 span { color: var(--c-orange); }
+  .hero .lead { margin-top: clamp(1rem, 1.7vw, 1.5rem); max-width: 46ch; line-height: 1.55; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: clamp(1.4rem, 2.4vw, 2.1rem) 1.25rem; }
+  .hero__actions .btn { min-height: 3.375rem; padding-inline: 1.5rem; gap: .7rem; font-size: 1rem; }
+  .hero__actions .btn-secondary { background: transparent; border-color: var(--c-line-strong); box-shadow: none; }
+  .hero__actions .btn-secondary:hover { background: var(--c-white); border-color: var(--c-muted); }
+  .hero__trust { display: flex; flex-wrap: wrap; gap: .4rem 1.35rem; font-size: .865rem; color: var(--c-muted); }
+  .hero__trust li { display: inline-flex; align-items: center; gap: .44rem; }
+  .services { padding-top: clamp(2.2rem, 3.7vw, 3.75rem); }
+  .byline { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--c-line); font-size: var(--fs-sm); color: var(--c-muted); }
+  .byline .link { margin-left: .5rem; }
   .faq-cta { display: grid; gap: 2rem; }
-  .drop { display: none; }
-  @media (min-width: 64rem) {
-    .faq-cta { grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: start; }
-    .drop { display: grid; gap: .75rem; justify-items: start; padding: 2rem; border: 1.5px dashed var(--c-field); background: var(--c-white); transition: border-color .2s var(--ease), background-color .2s var(--ease); }
-    .drop.is-dragover { border-color: var(--c-orange); background: color-mix(in srgb, var(--c-orange) 6%, var(--c-white)); }
-    .drop h3 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
+  .drop { display: grid; align-content: center; justify-items: start; gap: 1rem; padding: clamp(1.5rem, 3.5vw, 3rem); border-radius: var(--r-lg); }
+  .drop.is-dragover { outline: 2px dashed var(--c-orange); outline-offset: -10px; }
+  .drop > :global(svg) { color: var(--c-orange); }
+  .drop h2 { font-size: var(--fs-h2-sm); }
+  .drop p { color: var(--c-dark-text); max-width: 34ch; }
+  .drop .btn { margin-top: .5rem; }
+  .drop small { font-size: var(--fs-xs); color: var(--c-dark-muted); }
+  @media (pointer:coarse) { .drop small { display:none; } }
+  @media (min-width: 55rem) {
+    .hero__grid { grid-template-columns: 48% 52%; gap: 0; padding-block: clamp(2rem, 3.2vw, 3.65rem); }
+    .hero__copy { padding-block: clamp(2rem, 3.25vw, 3rem); align-self: start; }
+    .hero h1 { font-size: min(5.58vw, 4.875rem); }
+    .hero .lead { max-width: min(94%, 46ch); }
+    .faq-cta { grid-template-columns: 1.45fr 1fr; gap: 6vw; align-items: center; }
   }
-  .mobile-only { display: block; }
-  @media (min-width: 64rem) { .mobile-only { display: none; } }
+  @media (max-width: 54.99rem) {
+    .hero::before { mask-image: linear-gradient(transparent 25%, #000 75%); }
+    .hero__copy { max-width: 35rem; margin-inline: auto; }
+    .hero__grid { padding-top: clamp(2rem, 7vw, 4rem); }
+  }
+  @media (max-width: 34rem) {
+    .hero__actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: .5rem; margin-bottom: 1rem; }
+    .hero__actions .btn { font-size: clamp(.8125rem, 3.9vw, 1rem); padding-inline: .35rem; min-height: 3.1rem; gap: .4rem; }
+    .hero__trust { font-size: .785rem; gap: .35rem .85rem; }
+    .hero__trust li { gap: .32rem; }
+    .hero__trust li:last-child { display: none; }
+  }
 </style>
 
 <script>
-  // Faner (WAI-ARIA tabs): klik + piletaster
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role=tab]'));
-    const select = (t: HTMLButtonElement, focus = false) => {
-      tabs.forEach((x) => {
-        const on = x === t;
-        x.setAttribute('aria-selected', String(on));
-        x.tabIndex = on ? 0 : -1;
-        const p = document.getElementById(x.getAttribute('aria-controls')!);
-        if (p) p.hidden = !on;
-      });
-      if (focus) t.focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', (e) => {
-        const k = e.key;
-        if (k === 'ArrowRight' || k === 'ArrowLeft') {
-          e.preventDefault();
-          select(tabs[(i + (k === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length], true);
-        } else if (k === 'Home' || k === 'End') {
-          e.preventDefault();
-          select(tabs[k === 'Home' ? 0 : tabs.length - 1], true);
-        }
-      });
-    });
-  });
-
   // Dropfelt: træk filer ind → åbn tilbudsdialogen med filerne vedhæftet
   const drop = document.querySelector<HTMLElement>('[data-home-drop]');
   if (drop) {

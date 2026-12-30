@@ -1,8 +1,18 @@
 ---
 // Linjeikoner (1,6 px streg, afrundede ender) i en lille flise. Se brandmanualen, afsnit Ikoner.
-interface Props { icon: 'upload' | 'clock' | 'chat' | 'price' | 'check' | 'file' | 'lock' | 'cad' | 'layers' | 'ruler' | 'doc' | 'cube' | 'phone' | 'mail'; tile?: boolean; size?: number }
+interface Props { icon: 'upload' | 'clock' | 'chat' | 'price' | 'check' | 'file' | 'lock' | 'cad' | 'layers' | 'ruler' | 'doc' | 'cube' | 'phone' | 'mail' | 'arrow' | 'up-right' | 'down' | 'rotate' | 'tune' | 'search' | 'menu' | 'close' | 'flat' | 'pen'; tile?: boolean; size?: number }
 const { icon, tile = true, size = 20 } = Astro.props;
 const d: Record<string, string> = {
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  'up-right': 'M5 19 19 5M6 5h13v13',
+  down: 'M12 4v16m7-7-7 7-7-7',
+  rotate: 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
+  tune: 'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  menu: 'M3 5.5h18M3 12h18M3 18.5h18',
+  close: 'M5 5l14 14m0-14L5 19',
+  flat: 'M2 5h20v14H2zM11 5v2m0 4v2m0 4v2',
+  pen: 'M13 18H4V5h9m4 8v7h-5M9 15l1-4L19 2l3 3-9 9-4 1Zm8-11 3 3',
   upload: 'M12 15V4m-4.5 4.5L12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
   chat: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6Z',

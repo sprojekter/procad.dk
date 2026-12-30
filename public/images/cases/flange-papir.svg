@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#746345" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#705a43" d="M0 0 12 3.5 0 7Z"/></marker>
+    <filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="12" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    
+  </defs>
+  <rect width="800" height="600" fill="#e8dcc5"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="rotate(-9 400 300)" fill="none" stroke="#534739" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" filter="url(#pencil)">
+    <g transform="translate(390 287)">
+      <circle r="184" fill="#e9dcc2"/><circle r="174" stroke-width="1.5"/>
+      <circle r="130" stroke-dasharray="12 5 2 5" stroke-width="1.5"/>
+      <circle r="89"/><circle r="83" stroke-width="1.5"/><circle r="57"/><circle r="54" stroke-width="1.5"/>
+      <g transform="rotate(0)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(45)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(90)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(135)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(180)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(225)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(270)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <g transform="rotate(315)"><circle cy="-130" r="16"/><path d="M0-158v57M-27-130h54" stroke-width="1.4"/></g>
+      <path d="M-230 0h470M0-217v430" stroke-dasharray="24 4 5 4" stroke-width="1.6"/>
+    </g>
+    <g stroke="#705a43" stroke-width="1.8">
+      <path d="M206 313v208m368-208v208"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M206 509H574"/>
+      <text transform="translate(390 498) rotate(0)" stroke="none" text-anchor="middle" fill="#574332" font-family="Georgia,serif" font-style="italic" font-size="24">Ø184</text>
+    </g>
+    <g stroke="#705a43" stroke-width="1.8">
+      <path d="M403 157h218M403 417h218"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M606 157v260"/>
+      <text transform="translate(642 288) rotate(-90)" stroke="none" text-anchor="middle" fill="#574332" font-family="Georgia,serif" font-style="italic" font-size="24">Ø130</text>
+    </g>
+    <path stroke-width="2" d="m376 142-95-65h-88"/>
+    <text x="196" y="64" font-size="23" font-family="serif" fill="#453e32" stroke="none">8 × Ø16</text>
+    <path d="M471 168 549 73h79m-75-18 54 28m-51 4 57-43" stroke="#913711" stroke-width="2.4"/>
+  </g>
+</svg>

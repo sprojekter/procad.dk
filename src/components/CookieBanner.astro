@@ -1,47 +1,51 @@
 ---
 // GDPR-venligt cookiebanner med Google Consent Mode v2.
 // Ligeværdige knapper ("Accepter alle" og "Kun nødvendige") jf. Datatilsynets vejledning.
+import { site } from '../data/site';
 ---
-<div class="cookie" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" hidden>
+<div data-tracking={site.gtmId ? 'active' : 'off'} class="cookie" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" hidden>
   <div class="cookie__inner">
     <div class="cookie__text">
-      <h2 id="cookie-title" class="cookie__title">Cookies på procad.dk</h2>
-      <p>Jeg bruger kun nødvendige cookies, medmindre du siger ja til statistik og marketing. Så kan jeg se, hvilke sider der bliver brugt, og måle annoncer. Statistik og marketing leveres af Google, og data kan blive overført til USA. <a href="/cookiepolitik/" class="link">Læs cookiepolitikken</a>.</p>
-
+      <h2 id="cookie-title" class="cookie__title">Cookieindstillinger</h2>
+      <p>{site.gtmId
+        ? 'Med dit samtykke bruger jeg Google til statistik og markedsføring. Data kan blive overført til USA.'
+        : 'Siden bruger kun nødvendig lagring til bl.a. dit tema og din kladde. Statistik og markedsføring er slået fra.'}
+        {' '}<a href="/cookiepolitik/">Læs cookiepolitikken</a>
+      </p>
       <form class="cookie__prefs" id="cookie-prefs" hidden>
         <label class="check"><input type="checkbox" checked disabled /> <span><strong>Nødvendige</strong> – får sitet og formularen til at virke.</span></label>
         <label class="check"><input type="checkbox" name="analytics" /> <span><strong>Statistik</strong> – Google Analytics 4, anonymiseret brug af sitet.</span></label>
         <label class="check"><input type="checkbox" name="marketing" /> <span><strong>Marketing</strong> – Google Ads-konverteringer og genmålretning.</span></label>
       </form>
     </div>
-    <div class="cookie__actions">
+    {site.gtmId ? <div class="cookie__actions">
       <button type="button" class="btn btn-secondary btn-sm" data-consent="all">Accepter alle</button>
       <button type="button" class="btn btn-secondary btn-sm" data-consent="necessary">Kun nødvendige</button>
       <button type="button" class="btn btn-secondary btn-sm cookie__more" data-consent="toggle" aria-expanded="false" aria-controls="cookie-prefs">Vælg selv</button>
       <button type="button" class="btn btn-secondary btn-sm" data-consent="save" hidden>Gem mit valg</button>
-    </div>
+    </div> : <button type="button" class="btn btn-secondary btn-sm" data-consent="close">Luk</button>}
   </div>
 </div>
 
 <style>
-  .cookie { position: fixed; z-index: 60; left: 1rem; right: 1rem; bottom: 1rem; max-width: 46rem; margin-inline: auto; background: var(--c-white); color: var(--c-body); border: 1px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
-  .cookie[hidden] { display: none; }
-  .cookie__inner { display: grid; gap: 1.25rem; padding: 1.5rem; }
-  @media (min-width: 48rem) { .cookie__inner { grid-template-columns: 1fr auto; align-items: end; } }
-  .cookie__title { font-size: var(--fs-lg); margin-bottom: .35rem; }
-  .cookie p { font-size: var(--fs-sm); color: var(--c-muted); max-width: 52ch; }
+  .cookie { position: fixed; z-index: 60; inset: auto .75rem calc(.75rem + env(safe-area-inset-bottom)); max-width: 64rem; max-height: 85dvh; overflow-y: auto; margin: auto; background: var(--c-white); border: 1px solid var(--c-line-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
+  .cookie__inner { display: grid; align-items: center; padding: 1rem 1.25rem; gap: .75rem 1.5rem; }
+  .cookie__title { font-size: 1rem; margin-bottom: .3rem; letter-spacing: -.02em; }
+  .cookie p { font-size: .875rem; line-height: 1.5; color: var(--c-muted); }
+  .cookie a { text-decoration: underline; text-underline-offset: .15em; color: var(--c-ink); }
   .cookie__prefs { display: grid; gap: .6rem; margin-top: 1rem; }
-  .cookie__prefs[hidden] { display: none; }
-  .cookie__actions { display: grid; gap: .5rem; }
-  .cookie__actions [hidden] { display: none; }
-  /* Mobil: ligger over bundbaren, to knapper side om side, "Vælg selv" som tekstlink */
+  .cookie__actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+  .cookie__actions .btn { flex: 1 1 auto; padding: .5rem .75rem; font-size: .85rem; }
+  .cookie__more { background: transparent; border: 0; text-decoration: underline; box-shadow: none; }
+  @media (min-width: 58rem) { .cookie__inner { grid-template-columns: 1fr auto; } }
   @media (max-width: 63.99rem) {
-    .cookie { left: .5rem; right: .5rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 6rem); overflow-y: auto; }
-    .cookie__inner { padding: 1.1rem; gap: .9rem; }
-    .cookie__actions { grid-template-columns: 1fr 1fr; }
-    .cookie__actions .btn { min-height: 2.75rem; }
-    .cookie__more { grid-column: 1 / -1; background: none; border: 0; box-shadow: none; text-decoration: underline; color: var(--c-ink); }
-    .cookie__actions [data-consent="save"] { grid-column: 1 / -1; }
+    :global(body:has(.cookie:not([hidden]))) :global(.dock) { display: none; }
+  }
+  @media (max-width: 30rem) {
+    .cookie__inner { padding: .9rem; }
+    .cookie__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
+    .cookie__actions :is(.cookie__more,[data-consent="save"]) { grid-column: 1 / -1; }
+    .cookie__actions .btn { padding-inline: .3rem; }
   }
 </style>
 
@@ -62,6 +66,12 @@
       [location.hostname, '.' + host, ''].forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/;${d ? ` domain=${d};` : ''}`; });
     });
   }
+  let trigger: HTMLElement | null = null;
+  function closeBanner() {
+    if (banner) banner.hidden = true;
+    trigger?.focus();
+    trigger = null;
+  }
   function save(analytics: boolean, marketing: boolean) {
     const before = read();
     const withdrawn = !!before && ((before.analytics && !analytics) || (before.marketing && !marketing));
@@ -69,10 +79,10 @@
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {}
     (window as any).procadApplyConsent?.(c);
     (window as any).dataLayer?.push({ event: 'consent_update', consent_analytics: analytics, consent_marketing: marketing });
-    if (banner) banner.hidden = true;
+    closeBanner();
     if (withdrawn) { clearGoogleCookies(); location.reload(); }
   }
-  function open() {
+  function open(event?: Event) {
     if (!banner) return;
     const c = read();
     if (prefs && c) {
@@ -80,11 +90,20 @@
       (prefs.elements.namedItem('marketing') as HTMLInputElement).checked = c.marketing;
     }
     banner.hidden = false;
+    if (event) {
+      trigger = event.currentTarget as HTMLElement;
+      if (!btn('toggle')?.hidden) btn('toggle')?.click();
+      (btn('close') ?? prefs?.querySelector<HTMLInputElement>('[name=analytics]'))?.focus();
+    }
   }
 
   // Spørg igen, hvis der ikke er svaret, eller svaret er mere end 12 måneder gammelt
   const prev = read();
-  if (!prev || Date.now() - Date.parse(prev.ts) > 365 * 24 * 3600 * 1000) open();
+  if (banner?.dataset.tracking === 'active' && (!prev || prev.v !== 1 || !(Date.now() - Date.parse(prev.ts) < 365 * 24 * 3600 * 1000))) open();
+  btn('close')?.addEventListener('click', closeBanner);
+  banner?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && trigger) closeBanner();
+  });
   btn('all')?.addEventListener('click', () => save(true, true));
   btn('necessary')?.addEventListener('click', () => save(false, false));
   btn('toggle')?.addEventListener('click', (e) => {

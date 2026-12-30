@@ -1,23 +1,28 @@
 ---
-// Kompakt sidehoved. Brødkrummer kun på sider to niveauer nede (send crumbs med).
+// Fælles sidehoved med navigation og valgfrit felt til specifikationer.
 import Breadcrumbs from './Breadcrumbs.astro';
 import type { Crumb } from '../data/types';
 interface Props { crumbs?: Crumb[]; title: string; lead?: string; problem?: string }
 const { crumbs, title, lead, problem } = Astro.props;
 ---
 <header class="ph-head grid-paper">
-  <div class="wrap">
-    {crumbs && crumbs.length > 1 && <Breadcrumbs items={crumbs} />}
-    {problem && <p class="kicker ph-head__kicker">{problem}</p>}
-    <h1>{title}</h1>
-    {lead && <p class="lead">{lead}</p>}
+  <div class:list={['wrap', { 'with-meta': Astro.slots.has('default') }]}>
+    <div>
+      {crumbs?.length && <Breadcrumbs items={crumbs} />}
+      {problem && <p class="eyebrow">{problem}</p>}
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
     <slot />
   </div>
 </header>
 
 <style>
-  .ph-head { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(1rem, .75rem + 1.5vw, 2rem); }
-  .ph-head h1 { margin-top: .75rem; max-width: 22ch; font-size: var(--fs-h1); }
-  .ph-head__kicker { margin: .5rem 0 0; }
-  .ph-head .lead { margin-top: .75rem; }
+  .ph-head { padding-block: clamp(1.75rem, 3.8vw, 3.75rem); border-bottom: 1px solid var(--c-line); }
+  .ph-head::before { mask-image: linear-gradient(100deg, transparent 34%, #000); }
+  .ph-head h1 { max-width: 24ch; }
+  .ph-head .lead { max-width: 58ch; margin-top: 1.1rem; }
+  .ph-head :global(.breadcrumbs), .eyebrow { margin-bottom: 1.25rem; }
+  .with-meta { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 60rem) { .with-meta { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 5%; } }
 </style>

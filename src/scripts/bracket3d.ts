@@ -1,426 +1,427 @@
-// 3D-model af et bukket stålbeslag (L-profil med to huller i bunden og ét i flangen).
-// Bukket kan animeres fra 90° til fladt (udfoldning) med konstant neutralakse-længde,
-// så udfoldningen er fysisk korrekt: buelængde = (R + K·t) · θ.
+// Eksempelbeslag. Alle længder er i mm. Neutralaksen beholder sin længde under bukning.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const T = 3; // pladetykkelse (mm)
-const R0 = 3; // indvendig bukkeradius ved 90°
-const K = 0.33; // K-faktor
-const W = 90; // bredde
-const LB = 120; // bundplade
-const LF = 80; // flange
-const BA = (R0 + K * T) * (Math.PI / 2); // bukketillæg (neutralaksens længde)
+const T = 6, R0 = 6, K = .33;
+const W = 90, LB = 120, LF = 80;
+const BA = (R0 + K * T) * Math.PI / 2;
+const STEPS = 36;
+const V = THREE.Vector3;
+const iso = new V(.72, .62, .83).normalize();
+const views: Record<string, THREE.Vector3> = {
+  iso, front: new V(1, .001, 0), side: new V(0, .001, 1), top: new V(0, 1, .001)
+};
 
-type Hole = [x: number, z: number, r: number];
+// To afrundede frie hjørner. Begge lige stykker tegnes fra bukkets tangent udad.
+function plate(upright: boolean) {
+  const shape = new THREE.Shape();
+  const length = upright ? LF : LB;
+  const r = 11;
+  shape.moveTo(0, 0);
+  shape.lineTo(length - r, 0);
+  shape.absarc(length - r, r, r, -Math.PI / 2, 0, false);
+  shape.absarc(length - r, W - r, r, 0, Math.PI / 2, false);
+  shape.lineTo(0, W);
+  shape.closePath();
 
-/** Plade i XZ-planet: x fra x0 til x1, z fra 0 til W, tykkelse y fra 0 til T. */
-function plate(x0: number, x1: number, holes: Hole[] = []) {
-  const s = new THREE.Shape();
-  s.moveTo(x0, -W);
-  s.lineTo(x1, -W);
-  s.lineTo(x1, 0);
-  s.lineTo(x0, 0);
-  s.closePath();
-  for (const [hx, hz, r] of holes) {
-    const h = new THREE.Path();
-    h.absarc(hx, -hz, r, 0, Math.PI * 2, false);
-    s.holes.push(h);
+  const hole = (x: number, y: number, radius: number, slot = 0) => {
+    const path = new THREE.Path();
+    path.absarc(x + slot, y, radius, -Math.PI / 2, Math.PI / 2, false);
+    path.absarc(x, y, radius, Math.PI / 2, 1.5 * Math.PI, false);
+    path.closePath();
+    shape.holes.push(path);
+  };
+  if (upright) {
+    hole(41, 45, 18);
+    for (const x of [14, 66]) for (const z of [16, 74]) hole(x, z, 5);
+  } else {
+    for (const z of [20, 70]) hole(53, z, 7, 37);
   }
-  const g = new THREE.ExtrudeGeometry(s, { depth: T, bevelEnabled: false, curveSegments: 32 });
+
+  const bevel = .45;
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: T - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel,
+    bevelEnabled: true, bevelSegments: 2, curveSegments: 48
+  });
+  g.translate(0, 0, bevel);
   g.rotateX(-Math.PI / 2);
-  return g;
+  g.translate(0, 0, W);
+  if (upright) {
+    g.rotateY(Math.PI);
+    g.translate(0, 0, W);
+  }
+  // Brug konturerne direkte. Trianguleringen af en plan flade med flere huller
+  // indeholder også interne kanter, som ikke hører til på arbejdstegningen.
+  const strokes: THREE.Vector3[] = [];
+  for (const curve of [shape, ...shape.holes]) {
+    const points = curve.getPoints(48);
+    for (const y of [0, T]) {
+      const corners = points.map(p => new V(upright ? -p.x : p.x, y, upright ? p.y : W-p.y));
+      for (let i=1; i<corners.length; i++) strokes.push(corners[i-1],corners[i]);
+    }
+  }
+  for (const z of [0,W]) strokes.push(new V(0,0,z),new V(0,T,z));
+  return { geo: g, outline: new THREE.BufferGeometry().setFromPoints(strokes) };
 }
 
-/** Bukket zone som ringsektor ekstruderet langs z. theta i radianer. */
 function bend(theta: number) {
-  if (theta < 0.002) return { geo: plate(-BA, 0), ox: -BA, oy: 0 };
-  const R = BA / theta - K * T;
-  const cy = T + R;
-  const a0 = -Math.PI / 2;
-  const a1 = a0 - theta;
   const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.absarc(0, cy, R + T, a0, a1, true);
-  s.lineTo(R * Math.cos(a1), cy + R * Math.sin(a1));
-  s.absarc(0, cy, R, a1, a0, false);
+  let ox = -BA, oy = 0;
+  if (!theta) {
+    s.moveTo(0, 0);
+    s.lineTo(ox, 0);
+    s.lineTo(ox, T);
+    s.lineTo(0, T);
+  } else {
+    const r = BA / theta - K * T;
+    const a = -Math.PI / 2;
+    const cy = T + r;
+    s.absarc(0, cy, cy, a, a - theta, true);
+    s.absarc(0, cy, r, a - theta, a, false);
+    ox = -cy * Math.sin(theta);
+    oy = cy * (1 - Math.cos(theta));
+  }
   s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 24 });
-  return { geo, ox: (R + T) * Math.cos(a1), oy: cy + (R + T) * Math.sin(a1) };
+  const geo = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 48 });
+  return { geo, ox, oy };
 }
 
-function cssColor(name: string, fallback: string) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return new THREE.Color(v || fallback);
+// Børstet stål med lyse og mørke refleksioner fra et neutralt studie.
+// Teksturen følger emnet og kræver ingen eksterne miljøkort.
+function brushedSteel() {
+  return new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 pos;
+      varying vec3 n;
+      varying vec3 local;
+      void main() {
+        local = position;
+        pos = (modelMatrix * vec4(position,1.)).xyz;
+        n = mat3(modelMatrix) * normal;
+        gl_Position = projectionMatrix * viewMatrix * vec4(pos,1.);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 pos;
+      varying vec3 n;
+      varying vec3 local;
+      float hash(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx)*.1031);
+        p3 += dot(p3, p3.yzx+33.33);
+        return fract((p3.x+p3.y)*p3.z);
+      }
+      float band(float x, float center, float spread) {
+        float v = (x-center)/spread;
+        return exp(-v*v);
+      }
+      void main() {
+        vec3 normal = normalize(n);
+        vec3 eye = normalize(cameraPosition - pos);
+        vec3 ref = reflect(-eye,normal);
+        float x = pos.x + 60.;
+        float y = pos.y;
+        float z = pos.z + 45.;
+        float u = .006*x + .004*z - .005*y + .38*ref.z + .28*ref.x;
+        float sky = .59 + .14*ref.y - .15*ref.z
+          + .19*band(u,.02,.22) - .17*band(u,.42,.24)
+          + .24*band(u,.76,.17) + .13*band(u,1.1,.25);
+        float edge = .27 + .1*normal.x - .10*normal.z + .05*sin(.05*x+.07*z)
+          + .25*band(ref.x + .002*y,.35,.32) + .18*band(ref.z,-.4,.15);
+        float face = smoothstep(.3,.98,normal.x + normal.y);
+        float tone = mix(edge,sky,face);
+        tone += .14*band(ref.y,.94,.18) - .22*band(ref.y,.06,.12);
+        tone -= .35*max(0.,tone-.82);
+        // Kontakt mellem bund og flange og en smal lys kant omkring bukket.
+        tone *= 1. - .44*exp(-.027*max(x,0.)) * max(normal.y,0.);
+        tone *= 1. - .56*exp(-.052*max(y-6.,0.)) * max(normal.x,0.);
+        float ripple = hash(floor(vec2(local.x*.07,local.z*5.)));
+        float fine = hash(floor(vec2(local.x*7.+local.y*8.,local.z*9.)));
+        tone += .038*(ripple-.5) + .061*(fine-.5);
+        vec3 steel = vec3(.964, .988, 1.024)*tone + vec3(.008,.015,.022);
+        gl_FragColor = vec4(clamp(steel,.055,.99),1.);
+      }
+    `
+  });
+}
+
+function shadowPlane() {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { halfLength: { value: LB / 2 } },
+    vertexShader: `
+      varying vec2 p;
+      void main(){
+        p = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 p;
+      uniform float halfLength;
+      void main(){
+        vec2 box = vec2(halfLength-8.,37.);
+        float d = max(0., length(max(abs(p)-box,0.))-7.);
+        float farD = max(0., length(max(abs(p-vec2(4.,6.))-box,0.))-7.);
+        float a = .34*exp(-.23*d) + .17*exp(-.073*farD);
+        gl_FragColor = vec4(.09,.12,.17,a);
+      }
+    `
+  });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(460, 300), mat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -.25;
+  return ground;
 }
 
 export function initBracket(root: HTMLElement) {
-  const canvas = root.querySelector('canvas') as HTMLCanvasElement;
-  const stage = root.querySelector('.m3d__stage') as HTMLElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Render-tilstand skal findes, før resize() kalder kick() første gang.
-  let visible = true;
-  let raf = 0;
-  let prev = performance.now();
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch {
-    return; // stregtegningen bliver stående
-  }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
+  const get = <E extends HTMLElement = HTMLElement>(q: string) => root.querySelector<E>(q)!;
+  const canvas = get<HTMLCanvasElement>('canvas');
+  const stage = get('.m3d__stage');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-  const camera = new THREE.PerspectiveCamera(28, 1, 1, 3000);
-  camera.position.set(330, 250, 380);
-
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
-  key.position.set(120, 300, 160);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  const sc = key.shadow.camera as THREE.OrthographicCamera;
-  sc.left = -220; sc.right = 220; sc.top = 220; sc.bottom = -220; sc.near = 10; sc.far = 800;
-  key.shadow.radius = 6;
-  scene.add(key, new THREE.AmbientLight(0xffffff, 0.25));
-
-  const steel = new THREE.MeshStandardMaterial({ color: 0xb9bdc3, metalness: 0.88, roughness: 0.36 });
-  const edgeMat = new THREE.LineBasicMaterial({ color: cssColor('--c-ink', '#0e0e10'), transparent: true, opacity: 0.32 });
-  const bendLineMat = new THREE.LineDashedMaterial({ color: 0xff7621, dashSize: 6, gapSize: 4, transparent: true, opacity: 0 });
-
-  const model = new THREE.Group();
-  const part = new THREE.Group();
-  model.add(part);
-  scene.add(model);
-
-  // "Tegning"-visning: hvid flade med sorte kanter, som en isometrisk arbejdstegning
-  const paperMat = new THREE.MeshBasicMaterial({ color: cssColor('--c-white', '#ffffff'), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  const meshes: THREE.Mesh[] = [];
-  const addMesh = (geo: THREE.BufferGeometry, parent: THREE.Object3D) => {
-    const m = new THREE.Mesh(geo, steel);
-    meshes.push(m);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat);
-    parent.add(m, e);
-    return [m, e] as const;
-  };
-
-  // Bundplade (fast)
-  addMesh(plate(0, LB, [[85, 25, 4.5], [85, 65, 4.5]]), part);
-
-  // Flange (roteres om bukket)
-  const flange = new THREE.Group();
-  addMesh(plate(-LF, 0, [[-LF * 0.55, W / 2, 6.5]]), flange);
-  part.add(flange);
-
-  // Bukket zone (genopbygges ved hver vinkel)
-  const bendGroup = new THREE.Group();
-  part.add(bendGroup);
-
-  // Bukkelinje (synlig når emnet er udfoldet)
-  const bendLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-BA / 2, T + 0.3, -4), new THREE.Vector3(-BA / 2, T + 0.3, W + 4)]);
-  const bendLine = new THREE.Line(bendLineGeo, bendLineMat);
-  bendLine.computeLineDistances();
-  part.add(bendLine);
-
-  // Jord med blød skygge
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.14 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  // CAD-gitter på gulvet: 10 mm fine linjer, 50 mm hovedlinjer og orange X/Z-akser gennem nulpunktet.
-  // Tegnes i én shader, så linjerne er skarpe i alle zoom-niveauer og toner ud mod kanten.
-  const gridMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    toneMapped: false,
-    uniforms: {
-      uColor: { value: cssColor('--c-ink', '#0e0e10') },
-      uAccent: { value: new THREE.Color(0xff7621) },
-      uRadius: { value: reduce ? 460 : 0 },
-      uMinor: { value: 0.1 },
-      uMajor: { value: 0.24 },
-    },
-    vertexShader: `
-      varying vec3 vPos;
-      void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vPos = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
-    fragmentShader: `
-      uniform vec3 uColor; uniform vec3 uAccent; uniform float uRadius; uniform float uMinor; uniform float uMajor;
-      varying vec3 vPos;
-      float grid(vec2 p, float size) {
-        vec2 c = p / size;
-        vec2 g = abs(fract(c - 0.5) - 0.5) / fwidth(c);
-        return 1.0 - min(min(g.x, g.y), 1.0);
-      }
-      float axis(float v) { return 1.0 - min(abs(v) / fwidth(v), 1.0); }
-      void main() {
-        float d = length(vPos.xz);
-        float r = max(uRadius, 1.0);
-        float fade = 1.0 - smoothstep(r * 0.35, r, d);
-        float minor = grid(vPos.xz, 10.0) * uMinor;
-        float major = grid(vPos.xz, 50.0) * uMajor;
-        float ax = max(axis(vPos.x), axis(vPos.z));
-        float a = max(minor, major);
-        vec3 col = mix(uColor, uAccent, ax);
-        float alpha = max(a, ax * 0.75) * fade;
-        if (alpha < 0.004) discard;
-        gl_FragColor = vec4(col, alpha);
-        #include <colorspace_fragment>
-      }`,
-  });
-  const grid = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), gridMat);
-  grid.rotation.x = -Math.PI / 2;
-  grid.position.y = 0.05;
-  grid.renderOrder = -1;
-  scene.add(grid);
-  const isDark = () => document.documentElement.dataset.theme === 'dark';
-  const tuneGrid = () => {
-    gridMat.uniforms.uColor.value.copy(cssColor('--c-ink', '#0e0e10'));
-    gridMat.uniforms.uMinor.value = isDark() ? 0.09 : 0.08;
-    gridMat.uniforms.uMajor.value = isDark() ? 0.2 : 0.18;
-  };
-  tuneGrid();
-  // Gitteret "tegnes ud" fra nulpunktet, når modellen starter (én gang)
-  const gridStart = performance.now() + 250;
-  const GRID_MS = 1600;
-  function stepGrid(now: number) {
-    if (reduce) return false;
-    const t = Math.min(1, Math.max(0, (now - gridStart) / GRID_MS));
-    gridMat.uniforms.uRadius.value = 460 * (1 - Math.pow(1 - t, 3));
-    return t < 1;
-  }
-
-  // Forudberegn bukket i STEPS trin (0 = fladt, STEPS = 90°), så intet bygges om under animationen.
-  const STEPS = 36;
-  const box = new THREE.Box3();
-  const center = new THREE.Vector3();
-  const size = new THREE.Vector3();
-  type Frame = { mesh: THREE.Mesh; edges: THREE.LineSegments; ox: number; oy: number; cx: number; cz: number; minY: number; h: number };
-  const frames: Frame[] = [];
-  for (let i = 0; i <= STEPS; i++) {
-    const theta = (i / STEPS) * (Math.PI / 2);
-    const b = bend(theta);
-    const [mesh, edges] = addMesh(b.geo, bendGroup);
-    flange.position.set(b.ox, b.oy, 0);
-    flange.rotation.z = -theta;
-    part.position.set(0, 0, 0);
-    bendGroup.children.forEach((c) => (c.visible = c === mesh || c === edges));
-    box.setFromObject(part);
-    box.getCenter(center);
-    box.getSize(size);
-    frames.push({ mesh, edges, ox: b.ox, oy: b.oy, cx: center.x, cz: center.z, minY: box.min.y, h: size.y });
-  }
-
-  let shown = -1;
-  function setFold(t: number) {
-    // t: 0 (fladt) … 1 (bukket)
-    const i = Math.round(t * STEPS);
-    if (i === shown) return;
-    shown = i;
-    const f = frames[i];
-    bendGroup.children.forEach((c) => (c.visible = c === f.mesh || c === f.edges));
-    flange.position.set(f.ox, f.oy, 0);
-    flange.rotation.z = -(i / STEPS) * (Math.PI / 2);
-    bendLineMat.opacity = Math.max(0, 1 - (i / STEPS) * 2) * 0.9;
-    part.position.set(-f.cx, -f.minY, -f.cz);
-    ground.position.y = -0.01;
-    controls.target.set(0, f.h * 0.4, 0);
-    const deg = Math.round((i / STEPS) * 90);
-    if (angleOut) angleOut.textContent = `${deg}°`;
-    if (range && document.activeElement !== range && !intro.length) range.value = String(deg);
-  }
-
-  // Kamera og kontrol
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1600);
+  camera.position.copy(iso).multiplyScalar(600);
   const controls = new OrbitControls(camera, canvas);
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.autoRotate = !reduce;
-  controls.autoRotateSpeed = 0.7;
-  controls.minPolarAngle = 0.01; // tillader "ovenfra"
-  controls.maxPolarAngle = Math.PI / 2 - 0.02; // aldrig under gulvet
-  controls.target.set(0, 20, 0);
-  canvas.style.touchAction = 'pan-y'; // lodret swipe scroller siden på mobil
+  controls.enableZoom = controls.enablePan = false;
+  controls.minPolarAngle = .001;
+  controls.maxPolarAngle = Math.PI / 2 - .001;
+  controls.rotateSpeed = .65;
+  canvas.style.touchAction = 'pan-y';
 
-  const resize = () => {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    kick();
+  const steel = brushedSteel();
+  const paper = new THREE.MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const ink = new THREE.LineBasicMaterial();
+  const part = new THREE.Group();
+  scene.add(part);
+  const shadow = shadowPlane();
+  scene.add(shadow);
+  const makePiece = ({geo: geometry, outline: contour}: {geo: THREE.BufferGeometry; outline?: THREE.BufferGeometry}) => {
+    const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(geometry, steel);
+    const outline = new THREE.LineSegments(contour ?? new THREE.EdgesGeometry(geometry, 36), ink);
+    mesh.add(outline);
+    part.add(mesh);
+    return mesh;
   };
-  new ResizeObserver(resize).observe(stage);
-  resize();
-
-  // Fold-animation: én intro (fold ud og tilbage), derefter kun når brugeren vælger.
-  let fold = 1; // 1 = bukket, 0 = udfoldet
-  let target = 1;
-  const intro = reduce ? [] : [0, 1];
-  let introAt = performance.now() + 1200;
-  const buttons = root.querySelectorAll<HTMLButtonElement>('[data-fold]');
-  const setTarget = (t: number, fromRange = false) => {
-    target = t;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.fold) === t)));
-    if (!fromRange && range) range.value = String(Math.round(t * 90));
-    kick();
-  };
-  buttons.forEach((b) => b.addEventListener('click', () => { intro.length = 0; setTarget(Number(b.dataset.fold)); }));
-  canvas.addEventListener('pointerdown', () => { intro.length = 0; controls.autoRotate = false; root.classList.add('is-touched'); }, { once: true });
-  window.setTimeout(() => { controls.autoRotate = false; }, 9000); // drej kun i starten
-
-  // Kantfarve følger temaet
-  new MutationObserver(() => { edgeMat.color.copy(cssColor('--c-ink', '#0e0e10')); tuneGrid(); if (drawing) applyDrawing(); kick(); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  // ---------- Mål (HTML-etiketter, der følger modellen) ----------
-  const fmt = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 1 });
-  const FLAT = LB + LF + BA; // udfoldet længde målt på neutralaksen (forenklet: flanger målt fra bukkestart)
-  const dimsEl = root.querySelector<HTMLElement>('[data-dims]');
-  type Dim = { el: HTMLElement; obj: THREE.Object3D; p: THREE.Vector3; when: (t: number) => boolean };
-  const dims: Dim[] = [];
-  const mkDim = (text: string, obj: THREE.Object3D, p: THREE.Vector3, when: (t: number) => boolean, accent = false) => {
-    if (!dimsEl) return;
-    const el = document.createElement('span');
-    el.className = 'm3d__dim' + (accent ? ' m3d__dim--accent' : '');
-    el.textContent = text;
-    dimsEl.append(el);
-    dims.push({ el, obj, p, when });
-  };
-  mkDim(`${LB}`, part, new THREE.Vector3(LB / 2, 0, W + 6), (t) => t > 0.5);
-  mkDim(`${W}`, part, new THREE.Vector3(LB + 6, 0, W / 2), () => true);
-  mkDim(`${LF}`, flange, new THREE.Vector3(-LF / 2, T, W + 6), (t) => t > 0.5);
-  mkDim(`${fmt(FLAT)} udfoldet`, part, new THREE.Vector3(-BA / 2, 0, W + 10), (t) => t <= 0.5, true);
-  mkDim(`R${R0}`, part, new THREE.Vector3(-BA / 2, T, -6), (t) => t > 0.05);
-  let showDims = false;
-  const v3 = new THREE.Vector3();
-  function placeDims() {
-    if (!dimsEl) return;
-    dimsEl.hidden = !showDims;
-    if (!showDims) return;
-    const w = stage.clientWidth, h = stage.clientHeight;
-    part.updateMatrixWorld(true);
-    for (const d of dims) {
-      const on = d.when(fold);
-      d.el.style.opacity = on ? '1' : '0';
-      if (!on) continue;
-      v3.copy(d.p);
-      d.obj.localToWorld(v3);
-      v3.project(camera);
-      d.el.style.transform = `translate(${((v3.x + 1) / 2) * w}px, ${((1 - v3.y) / 2) * h}px) translate(-50%, -50%)`;
-    }
-  }
-
-  // ---------- Visninger (kamera-forudindstillinger) ----------
-  const VIEWS: Record<string, [number, number, number]> = {
-    iso: [330, 250, 380],
-    front: [0, 95, 560],
-    side: [560, 95, 0.01],
-    top: [0.01, 560, 30],
-  };
-  let camFrom: THREE.Vector3 | null = null;
-  let camTo: THREE.Vector3 | null = null;
-  let camT = 1;
-  const viewBtns = root.querySelectorAll<HTMLButtonElement>('[data-view]');
-  const setView = (name: string) => {
-    const v = VIEWS[name];
-    if (!v) return;
-    controls.autoRotate = false;
-    camFrom = camera.position.clone().sub(controls.target);
-    camTo = new THREE.Vector3(...v).setLength(camFrom.length());
-    camT = reduce ? 1 : 0;
-    if (reduce) camera.position.copy(controls.target).add(camTo);
-    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
-    kick();
-  };
-  viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
-  canvas.addEventListener('pointerdown', () => viewBtns.forEach((b) => b.setAttribute('aria-pressed', 'false')));
-  function stepCamera(dt: number) {
-    if (!camFrom || !camTo || camT >= 1) return false;
-    camT = Math.min(1, camT + dt / 0.7);
-    const e = 1 - Math.pow(1 - camT, 3);
-    const r = camFrom.length();
-    v3.copy(camFrom).lerp(camTo, e).setLength(r); // bevæg langs kuglen, ikke gennem modellen
-    camera.position.copy(controls.target).add(v3);
-    return true;
-  }
-
-  // ---------- Værktøjer: mål og tegning ----------
-  const toolBtns = root.querySelectorAll<HTMLButtonElement>('[data-tool]');
-  let drawing = false;
-  const applyDrawing = () => {
-    paperMat.color.copy(cssColor('--c-white', '#ffffff'));
-    meshes.forEach((m) => (m.material = drawing ? paperMat : steel));
-    edgeMat.opacity = drawing ? 0.9 : 0.32;
-    ground.visible = !drawing;
-    renderer.toneMapping = drawing ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-    root.classList.toggle('is-drawing', drawing);
-  };
-  toolBtns.forEach((b) =>
-    b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      if (b.dataset.tool === 'dims') showDims = on;
-      if (b.dataset.tool === 'draw') { drawing = on; applyDrawing(); }
-      kick();
-    }),
+  const bottom = makePiece(plate(false));
+  const flange = makePiece(plate(true));
+  const elbow = makePiece(bend(Math.PI/2));
+  const foldLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new V(-BA/2, T+.2, -3),new V(-BA/2, T+.2, W+3)]),
+    new THREE.LineDashedMaterial({ color: 0xff7621, dashSize: 4, gapSize: 2 })
   );
+  foldLine.computeLineDistances();
+  part.add(foldLine);
 
-  // ---------- Bukkevinkel (skyder) ----------
-  const range = root.querySelector<HTMLInputElement>('[data-angle]');
-  const angleOut = root.querySelector<HTMLElement>('[data-angle-out]');
-  range?.addEventListener('input', () => {
-    intro.length = 0;
-    controls.autoRotate = false;
-    setTarget(Number(range.value) / 90, true);
-  });
+  let drawing = false;
+  const finish = () => {
+    const style = getComputedStyle(document.documentElement);
+    paper.color.set(style.getPropertyValue('--c-white').trim());
+    ink.color.set(style.getPropertyValue('--c-ink').trim());
+    [bottom, flange, elbow].forEach((m) => {
+      m.material = drawing ? paper : steel;
+      m.children[0].visible = drawing;
+    });
+    shadow.visible = !drawing;
+  };
 
-  setFold(1);
-
-  // Tegn kun når noget ændrer sig (sparer CPU/batteri)
-  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); if (visible) kick(); }).observe(root);
-  controls.addEventListener('change', () => kick());
-  function kick() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
-  function frame(now: number) {
-    raf = 0;
-    const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000));
-    prev = now;
-    if (intro.length && now > introAt && Math.abs(fold - target) < 0.001) { setTarget(intro.shift()!); introAt = now + 2200; }
-    let moving = false;
-    if (Math.abs(fold - target) > 0.001) {
-      fold += (target - fold) * (reduce ? 1 : 1 - Math.pow(0.004, dt));
-      if (Math.abs(fold - target) < 0.004) fold = target;
-      setFold(fold);
-      moving = true;
-    }
-    const camMoving = stepCamera(dt);
-    const gridMoving = stepGrid(now);
-    const changed = controls.update();
-    renderer.render(scene, camera);
-    placeDims();
-    if (visible && !document.hidden && (moving || camMoving || gridMoving || changed || controls.autoRotate || intro.length)) kick();
+  let current = -1;
+  let height = 0;
+  let width = 0;
+  function setFold(step: number) {
+    if (step === current) return;
+    current = step;
+    const theta = step * Math.PI / (2 * STEPS);
+    const { geo, ox, oy } = bend(theta);
+    elbow.geometry.dispose();
+    elbow.geometry = geo;
+    const lines = elbow.children[0] as THREE.LineSegments;
+    lines.geometry.dispose();
+    lines.geometry = new THREE.EdgesGeometry(geo, 36);
+    flange.rotation.z = -theta;
+    flange.position.set(ox, oy, 0);
+    foldLine.visible = step === 0;
+    height = oy + LF * Math.sin(theta) + T * Math.cos(theta);
+    width = LB - ox + LF * Math.cos(theta);
+    part.position.set(width / 2 - LB, 0, -W / 2);
+    shadow.material.uniforms.halfLength.value = (step === 0 ? width : LB) / 2;
+    shadow.position.x = step === 0 ? 0 : part.position.x + LB/2;
+    controls.target.y = height / 2;
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
-  renderer.render(scene, camera);
-  pmrem.dispose();
-  requestAnimationFrame(() => root.classList.add('is-ready'));
-  kick();
+  const lines = root.querySelector<SVGGElement>('[data-lines]')!;
+  const measures = get<HTMLInputElement>('[data-measures]');
+  const point = (piece: THREE.Object3D, x: number, y: number, z: number) => {
+    const p = piece.localToWorld(new V(x,y,z)).project(camera);
+    return new THREE.Vector2((p.x + 1) * 320, (1 - p.y) * 220);
+  };
+  // Mål og hjælpelinjer projiceres fra de faktiske punkter på modellen.
+  const dimension = (a: THREE.Vector2, b: THREE.Vector2, value: string, offset: number) => {
+    const delta = b.clone().sub(a);
+    if (delta.length() < 55) return '';
+    const n = new THREE.Vector2(-delta.y,delta.x).normalize().multiplyScalar(Math.sign(offset));
+    const dist = Math.abs(offset);
+    const label = a.clone().lerp(b,.5).addScaledVector(n,dist);
+    const pos = (p: THREE.Vector2, len: number) => p.clone().addScaledVector(n,len).toArray().join(',');
+    let deg = Math.atan2(delta.y,delta.x)*180/Math.PI;
+    if (deg > 90) deg -= 180;
+    if (deg < -90) deg += 180;
+    return `<path d="M${pos(a,5)}L${pos(a,dist+8)}M${pos(b,5)}L${pos(b,dist+8)}" opacity=".8"/>
+      <path d="M${pos(a,dist)}L${pos(b,dist)}" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)"/>
+      <text transform="translate(${label.x} ${label.y}) rotate(${deg})" text-anchor="middle" dy=".35em">${value}</text>`;
+  };
+  let view = 'iso';
+  let animating = false;
+  function measure() {
+    let svg = '';
+    if (measures.checked && view && !animating) {
+      const flat = current === 0;
+      const left = point(part,flat ? -LF-BA : 0,0,W);
+      const right = point(part,LB,0,W);
+      const rightBack = point(part,LB,0,0);
+      if (view !== 'front') svg += dimension(left,right,flat ? width.toFixed(1).replace('.',',') : '120',32);
+      if (view !== 'side') svg += dimension(right,rightBack,'90',32);
+      if (!flat && view !== 'top') {
+        svg += dimension(point(flange,0,0,W), point(flange,-LF,0,W),'80',-42);
+        if (view === 'iso' || view === 'front') {
+          const c = point(flange,-41,T,45);
+          const edge = point(flange,-52,T,31);
+          const dx = view === 'iso' ? 126 : 78;
+          svg += `<path d="M${edge.x},${edge.y} L${c.x+dx},${c.y-67} h60" marker-start="url(#dim-arrow)"/>
+            <text x="${c.x+dx+30}" y="${c.y-76}" text-anchor="middle">Ø36</text>`;
+        }
+      }
+    }
+    lines.innerHTML = `<g stroke="var(--c-orange)" stroke-width="1.15" fill="none">${svg}</g>`;
+  }
+  function render() {
+    // Ens målestok i alle skærmstørrelser. Hold det udfoldede emne inden for lærredet.
+    const normalScale = 2.34 - (1 - current / STEPS) * .22;
+    const direction = camera.position.clone().sub(controls.target).normalize();
+    const span = Math.max(.001, Math.hypot(direction.x, direction.z));
+    const vertical = height * span +
+      (width * Math.abs(direction.x) + W * Math.abs(direction.z)) * direction.y / span;
+    const scale = Math.min(normalScale, 396 / vertical);
+    camera.top = 220 / scale;
+    camera.bottom = -camera.top;
+    camera.right = 320 / scale;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+    if (!drag) controls.update();
+    renderer.render(scene,camera);
+    measure();
+  }
+  function resize() {
+    renderer.setPixelRatio(Math.min(2, Math.max(1.5, window.devicePixelRatio)));
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+    render();
+  }
+
+  const range = get<HTMLInputElement>('[data-angle]');
+  const angleOut = get<HTMLOutputElement>('[data-angle-out]');
+  const viewButtons = root.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const modes = root.querySelectorAll<HTMLButtonElement>('[data-mode]');
+  const settings = get('[data-settings]');
+  const panel = get('#model-settings');
+  let frame = 0;
+  function sync() {
+    const deg = current * 90 / STEPS;
+    range.value = String(deg);
+    angleOut.value = deg.toLocaleString('da-DK') + '°';
+    range.setAttribute('aria-valuetext', angleOut.value);
+    const mode = drawing ? 'drawing' : current === 0 ? 'flat' : 'model';
+    modes.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.mode === mode)));
+    viewButtons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.view === view)));
+  }
+  function move(name: string, step = current) {
+    cancelAnimationFrame(frame);
+    view = name;
+    const from = camera.position.clone().sub(controls.target).normalize();
+    const to = views[name];
+    const start = performance.now(), initial = current;
+    const duration = initial === step ? 340 : 560;
+    const tick = (now: number) => {
+      const progress = reduce.matches ? 1 : Math.min(1, (now-start)/duration);
+      const t = progress * progress * (3 - 2 * progress);
+      setFold(Math.round(initial + (step - initial) * t));
+      camera.position.copy(from).lerp(to,t).setLength(600).add(controls.target);
+      animating = progress < 1;
+      render();
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else sync();
+    };
+    tick(start);
+  }
+
+  let drag = false;
+  controls.addEventListener('start', () => {
+    cancelAnimationFrame(frame);
+    animating = false;
+    drag = true;
+    root.classList.add('is-touched');
+  });
+  controls.addEventListener('end', () => { drag = false; });
+  controls.addEventListener('change', () => {
+    if (!drag) return;
+    view = '';
+    measures.checked = false;
+    sync();
+    render();
+  });
+  range.addEventListener('input', () => {
+    cancelAnimationFrame(frame);
+    animating = false;
+    const offset = camera.position.clone().sub(controls.target);
+    setFold(Math.round(Number(range.value) * STEPS / 90));
+    camera.position.copy(controls.target).add(offset);
+    sync();
+    render();
+  });
+  measures.addEventListener('change', () => {
+    if (!view && measures.checked) move('iso');
+    else measure();
+  });
+  const showSettings = (show: boolean) => {
+    panel.hidden = !show;
+    settings.setAttribute('aria-expanded',String(show));
+    if (show) {
+      get('[data-dismiss]').focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'nearest' });
+    }
+  };
+  settings.addEventListener('click', () => showSettings(panel.hidden));
+  get('[data-dismiss]').addEventListener('click', () => { showSettings(false); settings.focus(); });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      showSettings(false);
+      settings.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!panel.hidden && !root.contains(event.target as Node)) showSettings(false);
+  });
+  root.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !root.contains(event.relatedTarget as Node)) showSettings(false);
+  });
+  viewButtons.forEach(b => b.addEventListener('click', () => move(b.dataset.view!)));
+  modes.forEach(b => b.addEventListener('click', () => {
+    showSettings(false);
+    drawing = b.dataset.mode === 'drawing';
+    finish();
+    const flat = b.dataset.mode === 'flat';
+    modes.forEach(btn => btn.setAttribute('aria-pressed',String(btn === b)));
+    move(flat ? 'top' : 'iso', flat ? 0 : STEPS);
+  }));
+
+  finish();
+  setFold(STEPS);
+  camera.position.copy(iso).multiplyScalar(600).add(controls.target);
+  resize();
+  sync();
+  new ResizeObserver(resize).observe(stage);
+  new MutationObserver(() => { finish(); render(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  canvas.addEventListener('webglcontextlost', () => root.classList.remove('is-ready'));
+  canvas.addEventListener('webglcontextrestored', () => { render(); root.classList.add('is-ready'); });
+  root.classList.add('is-ready');
 }

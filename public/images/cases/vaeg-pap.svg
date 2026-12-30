@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#746345" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#705a43" d="M0 0 12 3.5 0 7Z"/></marker>
+    <filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" seed="12" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#b58856"/><stop offset="1" stop-color="#e5c195"/></linearGradient>
+    <linearGradient id="base" x2="1" y2="1"><stop stop-color="#e1ba86"/><stop offset="1" stop-color="#fee2b8"/></linearGradient>
+    <linearGradient id="edge" x2="1" y2="1"><stop stop-color="#885b31"/><stop offset="1" stop-color="#cca879"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#eae2d7"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="rotate(-5 400 300)" fill="none" stroke="#534739" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" filter="url(#pencil)">
+    <ellipse cx="409" cy="414" rx="213" ry="64" stroke="none" fill="#60401d" opacity=".115"/>
+    <path d="M245 154 380 87l13 7v192l182 89v13L440 456l-195-95Z" fill="url(#edge)"/>
+    <path d="M258 161 393 94v192l-135 67Z" fill="url(#wall)"/>
+    <path d="M258 353l135-67 182 89-135 68Z" fill="url(#base)"/>
+    <path d="M245 154l13 7M440 443v13"/>
+    <path d="M319 207l13-6 153 130-13 7Z" fill="url(#base)" transform="translate(0 53)"/>
+    <path d="M319 260v63l153 68Z" fill="url(#wall)"/>
+    <path d="M245 162l12 6v179m0 9 180 89m12 0 124-62" stroke-dasharray="4 5" stroke-width="2.5" opacity=".5"/>
+    <g stroke-width="2"><path d="M258 347l135-67M296 183v55m-14-19 29-15m47-53v49m-17-16 31-15m34 202 45 21m-43-4 42-19"/>
+    <path d="m355 182 87-57h90m-91 286 60 64h88" stroke-dasharray="7 6"/></g>
+    <g fill="#664928" stroke="none" font-family="Georgia,serif" font-size="24" font-style="italic">
+      <text x="452" y="115">2 huller</text><text x="514" y="505">2 mm</text>
+    </g>
+  </g>
+</svg>

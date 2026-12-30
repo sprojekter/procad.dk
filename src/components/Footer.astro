@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
 <footer class="ftr">
   <div class="wrap ftr__grid">
     <div class="ftr__brand">
-      <Logo />
+      <a class="ftr__logo" href="/" aria-label="ProCAD – til forsiden"><Logo /></a>
       <p class="ftr__tagline">{site.tagline}</p>
       <p class="muted ftr__desc">CAD-tegner på Sjælland – arbejdstegninger, DXF til laserskæring og 3D for værksteder i hele Danmark. Tegnet efter DS/EN ISO.</p>
     </div>
@@ -31,6 +31,7 @@ const year = new Date().getFullYear();
     <div>
       <h2 class="ftr__h">Kontakt</h2>
       <ul>
+        <li><a href="/kontakt/">Få et tilbud</a></li>
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a href={site.phoneHref}>{site.phone}</a></li>
         <li class="muted">CVR {site.cvr}</li>
@@ -48,20 +49,13 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  .ftr__logo { display:inline-block; }
   /* Mobil: navigation ligger i menu-arket i bunden, så footeren viser kun kontakt + jura (mindre scroll) */
   .ftr__nav { display: none; }
-  @media (min-width: 48rem) { .ftr__nav { display: block; } }
-  @media (max-width: 47.99rem) {
-    .ftr { padding-block: 2.5rem 1.5rem; }
-    .ftr__desc { display: none; }
-    .ftr ul { gap: 0; }
-    .ftr li > a, .ftr__cookie { display: inline-flex; align-items: center; min-height: 2.75rem; }
-    .ftr__bottom { margin-top: 1.5rem; }
-    .ftr__bottom ul { gap: 0 1.25rem; }
-  }
+  @media (min-width: 56rem) { .ftr__nav { display: block; } }
   .ftr { padding-block: 4.5rem 2rem; border-top: 1px solid var(--c-line); background: var(--c-paper); font-size: var(--fs-sm); }
   .ftr__grid { display: grid; gap: 2.5rem; }
-  @media (min-width: 48rem) { .ftr__grid { grid-template-columns: 1.6fr 1fr 1fr 1.1fr; } }
+  @media (min-width: 56rem) { .ftr__grid { grid-template-columns: 1.6fr 1fr 1fr 1.1fr; } }
   .ftr__brand :global(svg) { height: 26px; width: auto; }
   .ftr__tagline { margin-top: 1.25rem; font-weight: 500; color: var(--c-ink); }
   .ftr__desc { margin-top: .35rem; max-width: 30ch; }
@@ -73,4 +67,15 @@ const year = new Date().getFullYear();
   .ftr__bottom ul { display: flex; flex-wrap: wrap; gap: 1.5rem; }
   .ftr__cookie { background: none; border: 0; padding: 0; color: var(--c-muted); font: inherit; cursor: pointer; }
   .ftr__cookie:hover { color: var(--c-ink); }
+  @media (max-width: 55.99rem) {
+    .ftr { padding-block: 2rem 1rem; }
+    .ftr__grid { gap: 1.5rem; }
+    .ftr__desc { display: none; }
+    .ftr ul { gap: 0; }
+    .ftr li > a, .ftr__cookie { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .ftr__bottom { margin-top: 1.5rem; padding-top: 1rem; }
+    .ftr__bottom ul { gap: 0 1.25rem; }
+    .ftr__h { margin-bottom: .2rem; }
+  }
+  :global(.no-js) .ftr__cookie { display: none; }
 </style>

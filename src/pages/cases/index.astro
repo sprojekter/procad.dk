@@ -8,12 +8,12 @@ const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.dat
 ---
 <BaseLayout
   title="Cases – før og efter: fra skitse til færdig tegning | ProCAD"
-  description="Se hvad kunderne sendte, og hvad de fik tilbage: håndskitser, gamle tegninger og idéer, der blev til arbejdstegninger, DXF-filer og 3D-modeller."
+  description="Se, hvordan håndskitser, gamle tegninger og idéer kan blive til arbejdstegninger, DXF-filer og 3D-modeller."
 >
   <PageHeader
     crumbs={[{ label: 'Cases', href: '/cases/' }]}
     title="Før og efter"
-    lead="Hver case viser udgangspunktet, det jeg leverede, og hvad det betød for kunden. Kundenavne vises kun med tilladelse."
+    lead="Se, hvad du kan sende, og hvilke tegninger og filer værkstedet får tilbage. Opgaver mærket »Eksempel« er illustrative."
   />
   <section class="section section--tight">
     <div class="wrap">
@@ -24,9 +24,3 @@ const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.dat
   </section>
   <CTASection heading="Har du en skitse, der skal blive til en tegning?" />
 </BaseLayout>
-
-<style>
-  .case-grid { display: grid; gap: 1rem; }
-  @media (min-width: 48rem) { .case-grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 72rem) { .case-grid { grid-template-columns: repeat(3, 1fr); } }
-</style>

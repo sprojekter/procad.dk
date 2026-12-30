@@ -1,11 +1,12 @@
 ---
 // Kompakt afsluttende CTA-stribe. Åbner den globale tilbudsdialog (uden JS: /kontakt/).
 // Erstatter den tidligere store mørke sektion med formular (for meget scroll, gentagelser).
+import Icon from './Icon.astro';
 import { site } from '../data/site';
 interface Props { heading?: string; text?: string; service?: string }
 const {
-  heading = 'Klar til at sende din fil?',
-  text = 'Skitse, foto, PDF, DXF eller STEP. Du får en fast pris inden for 24 timer.',
+  heading = 'Skal vi se på din opgave?',
+  text = 'Send en skitse, en fil eller et par linjer. Jeg svarer inden for 24 timer på hverdage.',
   service,
 } = Astro.props;
 ---
@@ -17,8 +18,8 @@ const {
         <p>{text}</p>
       </div>
       <div class="cta__actions">
-        <a href="/kontakt/" class="btn cta__primary" data-open-quote data-service={service}>Send fil – få fast pris</a>
-        <a href={site.phoneHref} class="btn cta__secondary">Ring {site.phone}</a>
+        <a href="/kontakt/" class="btn btn-accent cta__primary" data-open-quote data-service={service}>Få et tilbud <Icon icon="arrow" tile={false} size={18}/></a>
+        <a href={site.phoneHref} class="btn cta__secondary"><Icon icon="phone" tile={false} size={18}/> {site.phone}</a>
       </div>
     </div>
   </div>
@@ -26,7 +27,7 @@ const {
 
 <style>
   /* Mørk stribe i begge temaer (inverse), med en tynd kant så den skiller sig ud i mørkt tema */
-  .cta__strip { --cta-fg: #ffffff; }
+  .cta__strip { --cta-fg: var(--c-dark-fg); }
   .cta { padding-block: clamp(2rem, 1.5rem + 3vw, 4rem); }
   .cta__strip { display: grid; gap: 1.25rem; align-items: center; padding: clamp(1.5rem, 1rem + 2.5vw, 2.5rem); border-radius: var(--r-xl); background: var(--c-inverse); color: var(--cta-fg); border: 1px solid var(--c-line); }
   @media (min-width: 56rem) { .cta__strip { grid-template-columns: 1fr auto; gap: 2.5rem; } }
@@ -34,7 +35,7 @@ const {
   .cta__copy p { margin-top: .4rem; opacity: .72; font-size: var(--fs-sm); max-width: 42ch; }
   .cta__actions { display: grid; gap: .5rem; }
   @media (min-width: 36rem) { .cta__actions { grid-auto-flow: column; } }
-  .cta__primary { background: var(--c-orange); color: var(--c-inverse); min-height: 3rem; }
+  .cta__primary { min-height: 3rem; }
   .cta__primary:hover { background: color-mix(in srgb, var(--c-orange) 85%, #fff); }
   .cta__secondary { background: transparent; color: var(--cta-fg); border-color: color-mix(in srgb, var(--cta-fg) 30%, transparent); min-height: 3rem; }
   .cta__secondary:hover { border-color: var(--cta-fg); }

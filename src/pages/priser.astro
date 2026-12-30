@@ -8,8 +8,9 @@ import CTASection from '../components/CTASection.astro';
   description="Fast pris pr. opgave, timepris eller timebank. Se hvad der påvirker prisen på arbejdstegninger, DXF-filer og 3D-modeller – og hvad der er med."
 >
   <PageHeader
-    title="Sådan prissætter jeg."
-    lead="Du får altid prisen, før jeg går i gang. Alle priser er ekskl. moms."
+    crumbs={[{ label: "Priser", href: "/priser/" }]}
+    title="Hvad koster en CAD-tegning?"
+    lead="Prisen afhænger af dit materiale og de filer, du skal bruge. Vi aftaler pris og leveringsdato, før jeg går i gang. Alle priser er ekskl. moms."
   />
 
   <section class="section section--tight">
@@ -19,18 +20,19 @@ import CTASection from '../components/CTASection.astro';
           <h2>Fast pris pr. opgave</h2>
           <p class="model__fit">Til de fleste opgaver</p>
           <p>Du sender materialet, jeg giver en fast pris og en leveringsdato. Mindre rettelser inden for opgaven er med.</p>
+          <a href="/kontakt/" class="btn btn-accent btn-sm" data-open-quote>Få en fast pris</a>
         </li>
         <li class="model">
           <h2>Timepris</h2>
           <p class="model__fit">Til løbende og uafklarede opgaver</p>
-          <p class="model__price">[UDFYLD] kr./time</p>
           <p>Når omfanget ikke kan fastlægges på forhånd. Du får et estimat og besked, før det overskrides.</p>
+          <a href="/kontakt/" class="link">Spørg om timepris</a>
         </li>
         <li class="model">
           <h2>Timebank</h2>
           <p class="model__fit">Til ekstra kapacitet</p>
-          <p class="model__price">[UDFYLD] timer til [UDFYLD] kr.</p>
           <p>Køb et antal timer til en lavere timepris og brug dem, når tegnestuen har travlt.</p>
+          <a href="/kontakt/" class="link">Tal med mig om timer</a>
         </li>
       </ul>
 
@@ -50,23 +52,22 @@ import CTASection from '../components/CTASection.astro';
           <ul class="dots">
             <li>Kort afklaring før start</li>
             <li>Kontrol af mål og filer før levering</li>
-            <li>Mindre rettelser inden for opgaven [UDFYLD: antal runder]</li>
+            <li>Mindre rettelser inden for opgaven</li>
             <li>Filer i de aftalte formater</li>
           </ul>
           </details>
         </div>
         <div>
-          <h2 class="ex-h">Eksempler på priser</h2>
-          <table class="ex">
-            <thead><tr><th>Opgave</th><th>Typisk pris</th></tr></thead>
-            <tbody>
-              <tr><td>DXF-oprydning af én pladedel</td><td>[UDFYLD]</td></tr>
-              <tr><td>Arbejdstegning + DXF, enkel bukket del</td><td>[UDFYLD]</td></tr>
-              <tr><td>Samlingstegning med stykliste (5–10 dele)</td><td>[UDFYLD]</td></tr>
-              <tr><td>3D-model ud fra gammel papirtegning</td><td>[UDFYLD]</td></tr>
-            </tbody>
-          </table>
-          <p class="muted ex-note">Vejledende priser ekskl. moms. Din pris afhænger af opgaven.</p>
+          <h2 class="ex-h">Hvad skal jeg sende for at få en pris?</h2>
+          <p class="muted ex-note">Vælg en opgave for at få et tilbud. Ydelsen er valgt på forhånd, og du kan tilføje filer og mål bagefter.</p>
+          <ul class="examples">
+            {[
+              ['Oprydning i en DXF-fil', 'Den fil, som skæreprogrammet afviser', 'filklargoering'],
+              ['Arbejdstegning og DXF til et beslag', 'Skitse med mål, materiale og tykkelse', 'arbejdstegninger'],
+              ['Samlingstegning med stykliste', 'Model, antal dele og ønsket filformat', 'teknisk-dokumentation'],
+              ['3D-model fra en papirtegning', 'Foto eller scanning af den gamle tegning', '3d-modellering'],
+            ].map(([title, help, service]) => <li><a href="/kontakt/" class="link" data-open-quote data-service={service}><span>{title}<small>{help}</small></span></a></li>)}
+          </ul>
         </div>
       </div>
     </div>
@@ -81,16 +82,16 @@ import CTASection from '../components/CTASection.astro';
 </script>
 
 <style>
-  .models { list-style: none; padding: 0; margin: 0; display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-  .model { flex: 0 0 min(82%, 20rem); scroll-snap-align: start; padding: 1.5rem; display: grid; gap: .6rem; align-content: start; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-xl); box-shadow: var(--shadow-sm); }
-  @media (min-width: 56rem) { .models { display: grid; grid-template-columns: 1.15fr 1fr 1fr; overflow: visible; margin: 0; padding: 0; } .model { padding: 2rem; } }
+  .models { display: grid; gap: 1rem; }
+  .model { padding: clamp(1.3rem, 2vw, 2rem); display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-lg); font-size: var(--fs-sm); }
+  .model a { margin-top: auto; min-height: 2.75rem; }
+  .model p:last-of-type { margin-bottom: .75rem; }
+  @media (min-width: 52rem) { .models { grid-template-columns: 1.15fr 1fr 1fr; } }
   .model--main { background: var(--c-inverse); border-color: var(--c-inverse); color: var(--c-dark-text); }
-  .model--main h2, .model--main .model__price { color: var(--c-dark-fg); }
+  .model--main h2 { color: var(--c-dark-fg); }
   .model--main .model__fit { color: var(--c-orange); } /* orange på inverse: 7:1 i begge temaer */
   .model h2 { font-size: var(--fs-xl); letter-spacing: -0.025em; }
   .model__fit { font-size: var(--fs-sm); color: var(--c-muted); }
-  .model__price { font-size: var(--fs-lg); font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--c-ink); }
-  .model p:last-child { font-size: var(--fs-sm); }
   .price-grid { display: grid; gap: 1.5rem; margin-top: 2rem; }
   @media (min-width: 64rem) { .price-grid { grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; } }
   .acc details { border-bottom: 1px solid var(--c-line); }
@@ -103,10 +104,8 @@ import CTASection from '../components/CTASection.astro';
   .dots li { position: relative; padding-left: 1.1rem; }
   .dots li::before { content: ""; position: absolute; left: .1rem; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--c-muted); }
   .ex-h { font-size: var(--fs-lg); letter-spacing: -0.02em; margin-bottom: .75rem; }
-  .ex { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-lg); overflow: hidden; }
-  .ex th, .ex td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid var(--c-line); }
-  .ex tr:last-child td { border-bottom: 0; }
-  .ex th { color: var(--c-muted); font-weight: 500; background: var(--c-paper); }
-  .ex td:last-child { font-family: var(--font-mono); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c-ink); font-weight: 500; }
-  .ex-note { margin-top: .6rem; font-size: var(--fs-xs); }
+  .ex-note { font-size: var(--fs-sm); margin-bottom: 1rem; }
+  .examples { border-top: 1px solid var(--c-line-strong); }
+  .examples a { justify-content: space-between; padding-block: .85rem; border-bottom: 1px solid var(--c-line); width: 100%; font-size: 1rem; }
+  .examples small { display: block; font-size: .9rem; color: var(--c-muted); font-weight: 400; }
 </style>

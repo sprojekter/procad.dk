@@ -20,20 +20,17 @@ const service = await getEntry('ydelser', d.service);
     crumbs={[{ label: 'Cases', href: '/cases/' }, { label: d.title, href: `/cases/${entry.id}/` }]}
     title={d.title}
     lead={d.summary}
+    problem={d.example ? "Eksempel på en opgave" : undefined}
   >
     <dl class="titleblock case-meta">
-      <dt>Kunde</dt><dd>{d.customer}</dd>
+      {!d.example && <><dt>Kunde</dt><dd>{d.customer}</dd></>}
       <dt>Branche</dt><dd>{d.industry}</dd>
       {d.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}
-      <dt>År</dt><dd>{d.year}</dd>
+      {!d.example && <><dt>År</dt><dd>{d.year}</dd></>}
     </dl>
   </PageHeader>
 
-  {d.example && (
-    <div class="wrap"><p class="example-note">Eksempel-case: teksten og billederne viser skabelonen og skal erstattes med en rigtig opgave.</p></div>
-  )}
-
-  <section class="section">
+  <section class="section section--tight">
     <div class="wrap">
       <div class="ba">
         <figure class="ba__item">
@@ -46,44 +43,47 @@ const service = await getEntry('ydelser', d.service);
         </figure>
       </div>
 
+      {d.example && <p class="case-caption">Illustrationerne viser et eksempel. Målene er vejledende og skal afklares før produktion.</p>}
+
       <ol class="story">
         <li><h2>Udfordringen</h2><p>{d.challenge}</p></li>
         <li><h2>Løsningen</h2><p>{d.solution}</p></li>
         <li><h2>Resultatet</h2><p>{d.result}</p></li>
       </ol>
 
-      {d.quote && (
+      {!d.example && d.quote && (
         <blockquote class="quote-block">
           <p>“{d.quote.text}”</p>
           <footer class="mono">{d.quote.name}, {d.quote.role}</footer>
         </blockquote>
       )}
 
-      <div class="prose case-prose"><Content /></div>
+      {entry.body?.trim() && <div class="prose case-prose"><Content /></div>}
 
       {d.gallery.length > 0 && (
         <div class="gallery">{d.gallery.map((g) => <Media src={g.src} alt={g.alt} spec={g.spec} ratio="4 / 3" />)}</div>
       )}
 
       {service && (
-        <p class="case-service">Ydelse: <a href={`/ydelser/${service.id}/`} class="link">{service.data.title}</a></p>
+        <p class="case-service"><a href={`/ydelser/${service.id}/`} class="link">{service.data.title}</a></p>
       )}
     </div>
   </section>
 
-  <CTASection heading="Skal din opgave være den næste case?" />
+  <CTASection heading="Har du en lignende opgave?" service={d.service} />
 </BaseLayout>
 
 <style>
-  .case-meta { margin-top: 2.5rem; max-width: 40rem; }
-  .example-note { margin-top: 1.5rem; padding: .85rem 1.1rem; border: 1px solid color-mix(in srgb, var(--c-orange) 35%, transparent); border-radius: var(--r-md); background: var(--c-orange-soft); font-size: var(--fs-sm); color: var(--c-ink); }
+  .case-meta { padding-inline: 1.2rem; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-md); }
+  .case-meta :is(dt,dd):last-of-type { border: 0; }
   .ba { display: grid; gap: 1rem; }
   @media (min-width: 48rem) { .ba { grid-template-columns: 1fr 1fr; } }
+  .case-caption { margin-top: 1rem; color: var(--c-muted); font-size: var(--fs-sm); }
   .ba__item { margin: 0; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--r-xl); padding: 8px; box-shadow: var(--shadow-sm); }
   .ba__item figcaption { padding: .9rem .6rem .5rem; font-size: var(--fs-sm); color: var(--c-muted); display: flex; gap: .7rem; align-items: baseline; }
   .ba__tag { border-radius: 999px; padding: .1rem .6rem; font-size: var(--fs-xs); font-weight: 500; background: var(--c-paper); color: var(--c-ink); border: 1px solid var(--c-line); }
   .ba__tag--after { background: var(--c-ink); color: var(--c-on-ink); border-color: var(--c-ink); }
-  .story { list-style: none; padding: 0; margin: 5rem 0 0; display: grid; gap: 2.5rem; counter-reset: s; }
+  .story { list-style: none; padding: 0; margin: var(--section-y) 0 0; display: grid; gap: 2.5rem; counter-reset: s; }
   @media (min-width: 56rem) { .story { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
   .story li { border-top: 1px solid var(--c-line-strong); padding-top: 1.5rem; counter-increment: s; }
   .story li:last-child { border-top-color: var(--c-orange); }

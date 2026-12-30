@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#637889" stroke-width="1" opacity=".23"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" fill="none" stroke="#483923" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="7" refX="11" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path fill="#e76616" d="M0 0 12 3.5 0 7Z"/></marker>
+    
+    
+  </defs>
+  <rect width="800" height="600" fill="#eff3f6"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <g transform="translate(38 18) scale(.9)" fill="none" stroke="#263848" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+    <rect x="174" y="188" width="452" height="200" rx="3" fill="#fff" />
+    <circle cx="264" cy="288" r="28"/><circle cx="534" cy="243" r="17"/><circle cx="534" cy="333" r="17"/>
+    <g stroke="#728899" stroke-width="1.5" stroke-dasharray="19 5 4 5">
+      <path d="M160 288h481 M264 165v239 M534 165v239 M492 243h158m-158 90h158"/></g>
+    <path d="M356 161v254" stroke="#ec711d" stroke-dasharray="14 7"/>
+    <path d="M229 262 202 211h-58M562 238l27-98h65" stroke="#e76616" stroke-width="2"/>
+    <g font-family="monospace" font-size="22" stroke="none" fill="#304358"><text x="145" y="204">Ø25</text><text x="569" y="129">2× Ø15</text><text x="375" y="222" fill="#ab4512">90°</text></g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="M174 402v66M626 402v66"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M174 452H626"/>
+      <text transform="translate(400 487) rotate(0)" stroke="none" text-anchor="middle" fill="#304358" font-family="monospace" font-style="normal" font-size="24">DXF  1:1</text>
+    </g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="M638 188h58M638 388h58"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M682 188V388"/>
+      <text transform="translate(708 288) rotate(-90)" stroke="none" text-anchor="middle" fill="#304358" font-family="monospace" font-style="normal" font-size="24">90</text>
+    </g>
+    <g stroke="#e76616" stroke-width="1.8">
+      <path d="M264 120v45M356 120v32"/>
+      <path marker-start="url(#arrow)" marker-end="url(#arrow)" d="M264 133H356"/>
+      <text transform="translate(310 120) rotate(0)" stroke="none" text-anchor="middle" fill="#304358" font-family="monospace" font-style="normal" font-size="24">41</text>
+    </g>
+  </g>
+</svg>

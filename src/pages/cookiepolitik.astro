@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+const updated = '';
 import PageHeader from '../components/PageHeader.astro';
 ---
 <BaseLayout title="Cookiepolitik | ProCAD" description="Hvilke cookies procad.dk bruger, hvorfor, og hvordan du ændrer dit samtykke.">
-  <PageHeader crumbs={[{ label: 'Cookiepolitik', href: '/cookiepolitik/' }]} title="Cookiepolitik" lead="Senest opdateret: [UDFYLD: dato]" />
-  <section class="section">
-    <div class="wrap prose">
-      <p><em>Skabelon – gennemgå listen, når Google Tag Manager er sat op, så den passer til de cookies, der faktisk sættes.</em></p>
+  <PageHeader crumbs={[{ label: 'Cookiepolitik', href: '/cookiepolitik/' }]} title="Cookiepolitik" lead={updated ? `Senest opdateret ${updated}` : "Udkast · Listen over cookies afventer endelig gennemgang."} />
+  <section class="section section--tight">
+    <div class="wrap prose policy" data-review={updated ? undefined : "[UDFYLD] Kontrollér cookies og dato"}>
       <h2>Hvad er cookies?</h2>
       <p>Cookies er små tekstfiler, som gemmes i din browser. procad.dk sætter kun cookies til statistik og marketing, hvis du siger ja.</p>
 
@@ -14,18 +15,22 @@ import PageHeader from '../components/PageHeader.astro';
       <p><button type="button" class="btn btn-secondary btn-sm" data-cookie-settings>Åbn cookie-indstillinger</button></p>
 
       <h2>Cookies og lagring på sitet</h2>
+      <div class="table-scroll" role="region" aria-label="Oversigt over cookies og lagring" tabindex="0">
       <table>
         <thead><tr><th>Navn</th><th>Udbyder</th><th>Formål</th><th>Kategori</th><th>Udløb</th></tr></thead>
         <tbody>
           <tr><td>procad-consent</td><td>procad.dk</td><td>Husker dit cookievalg (localStorage)</td><td>Nødvendig</td><td>12 måneder – derefter spørger jeg igen</td></tr>
           <tr><td>procad-theme</td><td>procad.dk</td><td>Husker, om du har valgt lyst eller mørkt tema (localStorage)</td><td>Nødvendig</td><td>Indtil du sletter det</td></tr>
-          <tr><td>procad-draft-*</td><td>procad.dk</td><td>Gemmer en kladde af opgavebeskrivelsen, hvis du lukker formularen (ikke navn, e-mail eller telefon)</td><td>Nødvendig</td><td>Slettes, når du sender</td></tr>
-          <tr><td>_ga, _ga_*</td><td>Google Analytics</td><td>Skelner mellem besøgende og måler brugen af sitet</td><td>Statistik</td><td>2 år</td></tr>
-          <tr><td>_gcl_au</td><td>Google Ads</td><td>Måler konverteringer fra annoncer</td><td>Marketing</td><td>90 dage</td></tr>
-          <tr><td>[UDFYLD]</td><td>Cloudflare Turnstile</td><td>Spambeskyttelse af formularen (kun hvis aktiveret)</td><td>Nødvendig</td><td>Session</td></tr>
+          <tr><td>procad-draft-*</td><td>procad.dk</td><td>Gemmer opgavebeskrivelse, link, ydelse og tidsplan i din browser</td><td>Nødvendig</td><td>Slettes, når du sender</td></tr>
+          <tr><td>procad-lead, procad-upload-*</td><td>procad.dk</td><td>Knytter formularen til takkesiden i denne fane (sessionStorage)</td><td>Nødvendig</td><td>Ved bekræftelse eller når fanen lukkes</td></tr>
+          {site.gtmId && <><tr><td>_ga, _ga_*</td><td>Google Analytics</td><td>Skelner mellem besøgende og måler brugen af sitet</td><td>Statistik</td><td>2 år</td></tr>
+          <tr><td>_gcl_au</td><td>Google Ads</td><td>Måler konverteringer fra annoncer</td><td>Marketing</td><td>90 dage</td></tr></>}
+          {site.turnstileSiteKey && <tr><td>Turnstile</td><td>Cloudflare Turnstile</td><td>Spambeskyttelse af formularen (kun hvis aktiveret)</td><td>Nødvendig</td><td>Session</td></tr>}
         </tbody>
       </table>
+      </div>
 
+      {!site.gtmId && <p>Statistik og markedsføring er slået fra på denne side.</p>}
       <h2>Google Consent Mode</h2>
       <p>Sitet bruger Google Consent Mode v2. Indtil du har givet samtykke, indlæses Google Tag Manager ikke, og der sættes ingen statistik- eller marketingcookies. Statistik og marketing leveres af Google Ireland Ltd., og data kan blive overført til USA på grundlag af EU-US Data Privacy Framework. Trækker du dit samtykke tilbage, sletter sitet Googles cookies.</p>
     </div>

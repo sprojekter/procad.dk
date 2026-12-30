@@ -43,9 +43,9 @@ faq:
   - q: Kan I rydde op i DXF-filer, vi har fået fra kunder?
     a: Ja. Jeg fjerner dobbeltlinjer, lukker konturer, retter skala, lægger elementer i de rigtige lag og fjerner alt, der ikke skal skæres.
   - q: Kan I levere filer til nesting?
-    a: Ja. Filerne navngives konsekvent med emnenummer, materiale og tykkelse, så de er lette at nesting'e.
+    a: Ja. Filerne navngives konsekvent med emnenummer, materiale og tykkelse, så de er lette at placere på pladen.
 ---
 
 Filer, der er bygget til maskinen og ikke kun til skærmen. Hver DXF tjekkes for de fejl, der typisk stopper skæreprogrammet eller giver forkerte emner.
 
-DXF og DWG til 2D-skæring, STEP og IGES til 3D og CNC, PDF til kontrol og arkiv. [UDFYLD: tilføj formater og versioner, du leverer, fx DXF R2013]
+DXF og DWG til 2D-skæring, STEP og IGES til 3D og CNC, PDF til kontrol og arkiv.

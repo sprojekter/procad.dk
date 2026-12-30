@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const services = (await getCollection('ydelser')).sort((a, b) => a.data.order - b.data.order);
+---
+<ul class:list={['services', { compact }]}>
+  {services.map(({ id, data: s }, i) => {
+    const Title = compact ? 'h3' : 'h2';
+    const name = s.navTitle.replace(' (DXF/STEP)', '');
+    return (
+      <li>
+        <a href={`/ydelser/${id}/`} class="service">
+          <div class="service__photo">
+            <Media src={s.image.src} alt={s.image.alt} decorative ratio="16 / 10" priority={!compact && i < 2}
+              sizes={compact ? '(min-width: 64rem) 23vw, 50vw' : '(min-width: 48rem) 45vw, 100vw'} />
+          </div>
+          <div class="service__title"><Title>{name}</Title><Icon icon="up-right" tile={false} /></div>
+          <p class="muted">{compact ? s.navDescription : s.intro}</p>
+          {!compact && <ul class="deliverables">{s.deliverables.slice(0, 3).map((d) => <li><Icon icon="check" tile={false} size={17} /> {d}</li>)}</ul>}
+        </a>
+      </li>
+    )
+  })}
+</ul>
+<style>
+  .services { display: grid; gap: 2rem; }
+  .compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+  .service { display: flex; flex-direction: column; gap: .65rem; height: 100%; }
+  .service__photo { overflow: hidden; border-radius: var(--r-lg); }
+  .service__photo :global(.media) { transition: transform .42s var(--ease); }
+  .service__title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
+  .service__title :global(svg) { transition: transform .2s var(--ease); color: var(--c-ink); }
+  .service:is(:hover, :focus-visible) .service__title :global(svg) { transform: translate(2px,-2px); color: var(--c-focus); }
+  .service:hover .service__photo :global(.media) { transform: scale(1.035); }
+  h2 { font-size: var(--fs-2xl); }
+  .compact p, .deliverables { font-size: var(--fs-sm); line-height: 1.5; }
+  .deliverables { margin-top: .5rem; display: grid; gap: .5rem; }
+  .deliverables li { display: flex; align-items: baseline; gap: .5rem; }
+  .deliverables :global(svg) { align-self: flex-start; margin-top: .18em; color: var(--c-focus); }
+  @media (min-width: 48rem) {
+    .services:not(.compact) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3.5rem 2.5rem; }
+  }
+  @media (min-width: 64rem) {
+    .compact { grid-template-columns: repeat(4, minmax(0,1fr)); column-gap: clamp(1rem,1.6vw,1.5rem); }
+    h3 { font-size: clamp(1rem,1.43vw,1.35rem); letter-spacing: -.035em; }
+  }
+  @media (max-width: 35rem) {
+    .compact { gap: 1.5rem .85rem; }
+    .compact .service { gap: .45rem; }
+    .compact .service__title { margin-top: .2rem; }
+    .compact .service__title :global(svg) { display: none; }
+    .compact p { font-size: .84rem; }
+    h3 { font-size: clamp(.915rem, 4vw, 1.125rem); letter-spacing: -.03em; hyphens: auto; }
+  }
+</style>

@@ -11,70 +11,45 @@ const personSchema = {
   name: site.owner.name,
   jobTitle: site.owner.role,
   worksFor: { '@id': `${site.url}/#organization` },
-  image: `${site.url}/images/om/portraet.jpg`,
 };
 ---
 <BaseLayout
   title="Om ProCAD – CAD-tegner med baggrund fra værkstedet"
   description="ProCAD er en dansk enkeltmandsvirksomhed, der laver CAD-tegninger og teknisk dokumentation til metalbearbejdning. Mød tegneren bag."
-  schema={[personSchema]}
+  schema={site.owner.name ? [personSchema] : []}
 >
-  <PageHeader
-    crumbs={[{ label: 'Om', href: '/om/' }]}
-    title="Jeg ved, hvad der sker med tegningen, når den rammer værkstedet"
-    lead={`ProCAD er ${site.owner.firstName} – én tegner, én kontaktperson og et ansvar for, at tegningerne kan bruges i produktionen.`}
-  />
-
+  <PageHeader crumbs={[{ label: 'Om ProCAD', href: '/om/' }]}
+    title="Fra værkstedsgulvet til tegnebordet"
+    lead="ProCAD er en dansk tegnestue med base på Sjælland. Du taler direkte med den, der laver dine tegninger, fra første skitse til sidste rettelse." />
   <section class="section section--tight">
     <div class="wrap about">
-      <div class="about__photo">
-        <Media
-          src="/images/om/arbejdsplads.webp"
-          alt="Skrivebord med bærbar computer, tekniske tegninger og værktøj"
-          spec="4:5, 1200×1500 px, JPG – rigtigt foto (ikke AI)"
-          motif="Ejeren i arbejdstøj ved en kantpresser eller arbejdsbænk, kigger mod kameraet, naturligt lys"
-          ratio="4 / 5"
-          priority
-          sizes="(min-width: 64rem) 30vw, 100vw"
-        />
-        <dl class="titleblock about__tb">
-          <dt>Navn</dt><dd>{site.owner.name}</dd>
-          <dt>Rolle</dt><dd>{site.owner.role}</dd>
-          <dt>Baggrund</dt><dd>[UDFYLD: fx Uddannet smed, 12 år på værksted]</dd>
-          <dt>Software</dt><dd>{site.software.join(', ')}</dd>
-        </dl>
-      </div>
+      <figure class="about__photo">
+        <Media src="/images/om/arbejdsplads.webp" alt="Bærbar computer, tekniske tegninger og måleværktøj på et arbejdsbord" ratio="4 / 5" priority sizes="(min-width: 56rem) 34vw, 100vw" />
+      </figure>
       <div class="prose">
-        <h2>Fra værkstedsgulvet til tegnebordet</h2>
-        <p>[UDFYLD: Fortæl din historie med dine egne ord. Fx: Jeg startede som lærling hos …, har arbejdet med laser, kantbuk og svejsning i X år, og har set, hvad der sker, når en tegning mangler et mål eller en tolerance.]</p>
-        <p>Den erfaring bruger jeg hver dag. Når jeg tegner, tænker jeg på, hvordan emnet skal skæres, bukkes, spændes op og kontrolleres. Derfor sætter jeg mål ud fra produktionen, og jeg spørger hellere én gang for meget end at sende en tegning, der skal rettes på gulvet.</p>
-
-        <h2>Hvorfor ProCAD</h2>
-        <p>[UDFYLD: Hvorfor startede du ProCAD? Fx: Jeg så mange værksteder vente på tegninger – eller lave dem selv om aftenen.] {site.tagline}: det er det, jeg hjælper med.</p>
-
-
-        <h2>Uddannelse og erfaring</h2>
-        <table>
-          <thead><tr><th>År</th><th>Hvad</th></tr></thead>
-          <tbody>
-            <tr><td>[UDFYLD]</td><td>[UDFYLD: Uddannelse, fx smed / maskinarbejder / maskintekniker]</td></tr>
-            <tr><td>[UDFYLD]</td><td>[UDFYLD: Arbejdsplads og rolle]</td></tr>
-            <tr><td>[UDFYLD]</td><td>[UDFYLD: Kurser/certificeringer, fx SolidWorks CSWA]</td></tr>
-            <tr><td>2026</td><td>Starter ProCAD</td></tr>
-          </tbody>
-        </table>
+        {site.owner.name && <p class="eyebrow">{site.owner.name} · {site.owner.role}</p>}
+        <h2>Tegnet til den, der står ved maskinen</h2>
+        <p>Hvor kan emnet spændes op? Hvilket mål skal operatøren kunne kontrollere efter bukket? Min baggrund fra værkstedet præger de spørgsmål, jeg stiller, før jeg tegner.</p>
+        <p>Når jeg tegner, tager jeg udgangspunkt i, hvordan emnet skal skæres, bukkes og kontrolleres. Mangler der et mål, spørger jeg, inden vi går videre.</p>
+        <h2>En hel opgave eller ekstra kapacitet</h2>
+        <p>Jeg hjælper både værksteder med en enkelt reservedel og tegnestuer med mange opgaver på én gang. Har I allerede en 3D-model, kan jeg lave arbejdstegningerne i jeres tegningsramme med jeres nummerering.</p>
+        <dl class="titleblock">
+          <dt>Speciale</dt><dd>CAD til metalbearbejdning</dd>
+          <dt>Filformater</dt><dd>{site.formatsOut.join(', ')}</dd>
+          <dt>Kontakt</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </dl>
+        <p><a href="/proces/">Se, hvordan samarbejdet foregår</a></p>
       </div>
     </div>
   </section>
-
-  <CTASection heading={`Skriv direkte til ${site.owner.firstName}`} text="Send en fil, en skitse eller bare et spørgsmål. Du får svar inden for 24 timer på hverdage." />
+  <CTASection heading={site.owner.firstName ? `Skriv direkte til ${site.owner.firstName}` : 'Tal med tegneren om din opgave'} />
 </BaseLayout>
-
 <style>
-  .about { display: grid; gap: 3rem; }
-  @media (min-width: 56rem) { .about { grid-template-columns: 1fr 1.5fr; gap: 4rem; align-items: start; } }
-  .about__photo { display: grid; gap: 1rem; }
-  @media (min-width: 56rem) { .about__photo { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
-  .about .prose h2:first-child { margin-top: 0; }
-  .about__photo :global(.ph) { border-radius: var(--r-xl); }
+  .about { display: grid; gap: 2rem; align-items: start; }
+  .about__photo { overflow: hidden; border-radius: var(--r-lg); }
+  .about .prose h2 { margin-top: 1.3em; }
+  .about .prose h2:first-of-type { margin-top: 0; }
+  .about .eyebrow { margin-bottom: 1rem; }
+  @media (min-width: 56rem) { .about { grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 6%; } }
+  @media (max-width: 55.99rem) { .about__photo { aspect-ratio: 16/9; } .about__photo :global(img) { height: 100%; } }
 </style>

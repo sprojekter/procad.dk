@@ -39,8 +39,8 @@ needs:
 faq:
   - q: Kan I modellere en reservedel ud fra det fysiske emne?
     a: Ja, hvis emnet kan opmåles med skydelære og målebånd. Send fotos med mål, eller aftal at sende emnet. Komplekse fritformer kræver 3D-scanning, som jeg kan henvise til.
-  - q: Hvilken software modellerer I i?
-    a: "[UDFYLD: fx SolidWorks og Inventor]. Du får altid neutrale filer (STEP/IGES), så du ikke er bundet til et bestemt program."
+  - q: Kan vi åbne modellen i vores eget CAD-program?
+    a: "Jeg leverer STEP eller IGES, så modellen kan åbnes i forskellige CAD-programmer. Skriv gerne, hvilket program og hvilken version I bruger."
 ---
 
 En 3D-model er grundlaget for alt det andet: arbejdstegninger, skærefiler, styklister og visualiseringer. Når modellen er bygget rigtigt, kan den ændres senere uden at starte forfra.

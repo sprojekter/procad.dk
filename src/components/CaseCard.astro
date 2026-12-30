@@ -6,7 +6,7 @@ const { entry, headingLevel = 'h3' } = Astro.props;
 const d = entry.data;
 const H = headingLevel;
 ---
-<article class="cc card card--hover">
+<article class="cc">
   <a href={`/cases/${entry.id}/`} class="cc__link">
     <div class="cc__pair">
       <div class="cc__half">
@@ -19,26 +19,29 @@ const H = headingLevel;
       </div>
     </div>
     <div class="cc__body">
-      <p class="cc__meta">{d.industry}{d.example && ' (eksempel)'}</p>
+      <p class="cc__meta">{d.example && <span>Eksempel</span>} {d.industry}</p>
       <H class="cc__title">{d.title}</H>
       <p class="cc__sum">{d.summary}</p>
-      <span class="link">Læs casen</span>
+      <span class="link">Se opgaven</span>
     </div>
   </a>
 </article>
 
 <style>
-  .cc { overflow: hidden; }
-  .cc__link { display: grid; text-decoration: none; color: inherit; height: 100%; }
-  .cc__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 6px 0; }
-  .cc__half { position: relative; }
-  .cc__half :global(.ph) { border-radius: 14px; }
-  .cc__half :global(.ph__label) { display: none; }
-  .cc__tag { position: absolute; top: .6rem; left: .6rem; background: color-mix(in srgb, var(--c-white) 90%, transparent); backdrop-filter: blur(6px); border-radius: 999px; padding: .15rem .6rem; font-size: var(--fs-xs); font-weight: 500; color: var(--c-ink); }
+  .cc { min-width: 0; }
+  .cc__link { display: flex; flex-direction: column; height: 100%; color: inherit; }
+  .cc__pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; border-radius: var(--r-lg); overflow: hidden; }
+  .cc__half :global(img[src$=".svg"]) { object-fit: cover; background: var(--c-hero); }
+  .cc__half { position: relative; overflow: hidden; }
+  .cc__half :global(:is(.media,.ph)) { border-radius: 0; transition: transform .42s var(--ease); }
+  .cc__link:hover :global(.media) { transform: scale(1.035); }
+  .cc__tag { position: absolute; bottom: .7rem; left: .7rem; background: var(--c-white); border-radius: var(--r-sm); padding: .18rem .55rem; font-size: var(--fs-xs); font-weight: 550; color: var(--c-ink); }
   .cc__tag--after { background: var(--c-ink); color: var(--c-on-ink); }
-  .cc__body { padding: 1.4rem 1.5rem 1.6rem; display: grid; gap: .5rem; align-content: start; }
-  .cc__meta { font-size: var(--fs-xs); color: var(--c-muted); }
-  .cc__title { font-size: var(--fs-lg); }
-  .cc__sum { font-size: var(--fs-sm); color: var(--c-muted); }
-  .cc .link { margin-top: .4rem; font-size: var(--fs-sm); }
+  .cc__body { flex: 1; padding-top: 1.15rem; display: flex; flex-direction: column; gap: .6rem; }
+  .cc__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: var(--fs-xs); color: var(--c-muted); }
+  .cc__meta span { padding: .15rem .5rem; border-radius: 4px; background: var(--c-orange-soft); color: var(--c-ink); }
+  .cc__title { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.22; letter-spacing: -.03em; }
+  .cc__sum { font-size: var(--fs-sm); color: var(--c-muted); padding-bottom: .3rem; }
+  .cc .link { margin-top: auto; font-size: var(--fs-sm); }
+  .cc__link:hover .link::after { transform: translateX(3px); }
 </style>

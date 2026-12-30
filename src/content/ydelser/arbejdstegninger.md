@@ -24,7 +24,7 @@ deliverables:
 formats: [PDF, DWG, DXF, STEP, native fil]
 image:
   src: /images/ydelser/arbejdstegninger.webp
-  alt: Skydelære på en teknisk tegning
+  alt: Tegnebord med arbejdstegninger, måleværktøj og blyanter
   spec: 3:2, 1600×1067 px, JPG/PNG (konverteres til AVIF/WebP)
   motif: Udsnit af en rigtig ProCAD-arbejdstegning på skærm eller print, med målpile og svejsesymboler i fokus
   prompt: "Close-up of a printed technical engineering drawing of a welded steel bracket on a workshop steel table, dimension lines, weld symbols, title block corner visible, a steel ruler and pencil beside it, soft daylight from a window, shallow depth of field, neutral greys with a small orange accent, realistic photo, no people, no text legible except dimension numbers"
@@ -48,4 +48,4 @@ faq:
 
 En arbejdstegning skal kunne læses af den, der står ved maskinen. Derfor sætter jeg mål, som de bliver produceret og kontrolleret – ikke som de tilfældigvis blev modelleret. Kritiske mål får tolerancer, resten dækkes af en generel tolerance i tegningshovedet.
 
-Konsoller og beslag, rammer og stel, skærme og afdækninger, rækværk og trapper, fixturer og værktøjer – alt det, der skal skæres, bukkes, svejses eller bearbejdes. [UDFYLD: tilføj eller ret eksempler, du har lavet]
+Konsoller og beslag, rammer og stel, skærme og afdækninger, rækværk og trapper, fixturer og værktøjer – alt det, der skal skæres, bukkes, svejses eller bearbejdes.

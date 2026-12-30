@@ -49,7 +49,7 @@ const orgSchema = {
     '@type': 'PostalAddress',
     addressCountry: site.address.country,
   },
-  founder: { '@type': 'Person', name: site.owner.name, jobTitle: site.owner.role },
+  ...(site.owner.name && { founder: { '@type': 'Person', name: site.owner.name, jobTitle: site.owner.role } }),
   knowsAbout: ['CAD-tegning', 'Arbejdstegninger', 'DXF-filer til laserskæring', 'Pladeudfoldning', '3D-modellering', 'Teknisk dokumentation'],
   ...(site.linkedin ? { sameAs: [site.linkedin] } : {}),
 };
@@ -80,8 +80,8 @@ const orgSchema = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
     <!-- Tema sættes før første maling, så siden ikke blinker -->
     <script is:inline>
       (function () {
@@ -90,7 +90,7 @@ const orgSchema = {
         function apply(t) {
           d.setAttribute('data-theme', t);
           var m = document.querySelectorAll('meta[name="theme-color"]');
-          for (var i = 0; i < m.length; i++) { m[i].removeAttribute('media'); m[i].setAttribute('content', t === 'dark' ? '#0b0b0d' : '#f7f7f5'); }
+          for (var i = 0; i < m.length; i++) { m[i].removeAttribute('media'); m[i].setAttribute('content', t === 'dark' ? '#101214' : '#ffffff'); }
         }
         window.procadApplyTheme = apply;
         apply(saved === 'light' || saved === 'dark' ? saved : (mq.matches ? 'dark' : 'light'));
@@ -131,7 +131,7 @@ const orgSchema = {
       };
       try {
         var saved = JSON.parse(localStorage.getItem('procad-consent') || 'null');
-        if (saved && saved.v === 1) window.procadApplyConsent(saved);
+        if (gtmId && saved && saved.v === 1 && Date.now() - Date.parse(saved.ts) < 365 * 24 * 3600 * 1000) window.procadApplyConsent(saved);
       } catch (e) {}
     </script>
 
